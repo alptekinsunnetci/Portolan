@@ -44,6 +44,24 @@ Windows versiyası: [netio.winSftpClient](https://github.com/alptekinsunnetci/wi
 
 ## Quraşdırma
 
+### Homebrew ilə
+
+```bash
+brew install --cask alptekinsunnetci/tap/macsftpclient
+```
+
+Homebrew endirilən faylı SHA-256 yoxlama cəmi ilə yoxlayır, cask isə karantin işarəsini silir. Buna görə proqram aşağıda təsvir olunan Gatekeeper xəbərdarlığı olmadan açılır. Sonra:
+
+```bash
+brew upgrade --cask macsftpclient            # yenilə
+brew uninstall --cask macsftpclient          # sil, parametrlər qalsın
+brew uninstall --zap --cask macsftpclient    # bağlantıları və parametrləri də sil
+```
+
+Proqram silindikdən sonra saxlanmış parollar Açar zəncirində qalır; əvvəlcə onları *Parametrlər > Təhlükəsizlik > Saxlanmış parolları Açar zəncirindən sil…* ilə silin.
+
+### Disk təsvirindən (dmg)
+
 1. [Releases](https://github.com/alptekinsunnetci/macSFTPClient/releases/latest) səhifəsindən `macSFTPClient-<versiya>.dmg` faylını endirin, açın və **macSFTPClient** proqramını **Proqramlar** (Applications) qovluğuna sürükləyin.
 2. Proqram Apple Developer ID ilə imzalanmayıb və notarizasiyadan (notarization) keçməyib, buna görə endirilmiş nüsxənin ilk açılışında macOS proqramı yoxlaya bilmədiyini bildirir və onu açmır. Xəbərdarlığı proqramı Zibil qutusuna köçürmədən bağlayın, sonra:
    - **Sistem Parametrləri > Məxfilik və Təhlükəsizlik** (System Settings > Privacy & Security) bölməsini açın, aşağıda macSFTPClient haqqındakı mesaja qədər sürüşdürün, **Open Anyway** düyməsini basın və parolunuzla təsdiqləyin; və ya

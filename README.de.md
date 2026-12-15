@@ -44,6 +44,24 @@ Hauptfenster in anderen Sprachen: [English](docs/images/main-en.png) · [Türkç
 
 ## Installation
 
+### Mit Homebrew
+
+```bash
+brew install --cask alptekinsunnetci/tap/macsftpclient
+```
+
+Homebrew prüft den Download anhand seiner SHA-256-Prüfsumme, und der Cask entfernt das Quarantäne-Attribut. Deshalb startet die App ohne die unten beschriebene Gatekeeper-Warnung. Später:
+
+```bash
+brew upgrade --cask macsftpclient            # aktualisieren
+brew uninstall --cask macsftpclient          # entfernen, Einstellungen bleiben
+brew uninstall --zap --cask macsftpclient    # auch Verbindungen und Einstellungen löschen
+```
+
+Gespeicherte Kennwörter bleiben nach dem Entfernen der App im Schlüsselbund. Löschen Sie sie vorher mit *Einstellungen > Sicherheit > Gespeicherte Kennwörter aus dem Schlüsselbund löschen…*.
+
+### Aus dem Disk-Image (dmg)
+
 1. Laden Sie `macSFTPClient-<Version>.dmg` unter [Releases](https://github.com/alptekinsunnetci/macSFTPClient/releases/latest) herunter, öffnen Sie die Datei, und ziehen Sie **macSFTPClient** in den Ordner **Programme**.
 2. Die App ist weder mit einer Apple Developer ID signiert noch notarisiert. Deshalb verweigert macOS den ersten Start einer heruntergeladenen Kopie mit dem Hinweis, dass die App nicht überprüft werden kann. Schließen Sie den Hinweis, ohne die App in den Papierkorb zu legen, und dann:
    - öffnen Sie **Systemeinstellungen > Datenschutz & Sicherheit**, scrollen Sie nach unten zur Meldung über macSFTPClient, klicken Sie auf **Dennoch öffnen**, und bestätigen Sie mit Ihrem Kennwort; oder

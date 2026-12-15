@@ -44,6 +44,24 @@ Ana pencere diğer dillerde: [English](docs/images/main-en.png) · [Deutsch](doc
 
 ## Kurulum
 
+### Homebrew ile
+
+```bash
+brew install --cask alptekinsunnetci/tap/macsftpclient
+```
+
+Homebrew indirilen dosyayı SHA-256 özetiyle doğrular; cask da karantina işaretini kaldırır. Bu yüzden uygulama, aşağıda anlatılan Gatekeeper uyarısı olmadan açılır. Sonrası için:
+
+```bash
+brew upgrade --cask macsftpclient            # güncelle
+brew uninstall --cask macsftpclient          # kaldır, ayarlar kalsın
+brew uninstall --zap --cask macsftpclient    # bağlantıları ve ayarları da sil
+```
+
+Uygulama kaldırıldıktan sonra kayıtlı parolalar Anahtar Zinciri'nde kalır; önce *Ayarlar > Güvenlik > Kayıtlı parolaları Anahtar Zinciri'nden sil…* ile silin.
+
+### Disk görüntüsünden (dmg)
+
 1. [Releases](https://github.com/alptekinsunnetci/macSFTPClient/releases/latest) sayfasından `macSFTPClient-<sürüm>.dmg` dosyasını indirin, açın ve **macSFTPClient**'ı **Uygulamalar** (Applications) klasörüne sürükleyin.
 2. Uygulama Apple Developer ID ile imzalanmamış ve noter onayından (notarization) geçmemiştir. Bu yüzden macOS, indirilen kopyanın ilk açılışında uygulamayı doğrulayamadığını söyleyip açmaz. Uyarıyı, uygulamayı Çöp Sepeti'ne taşımadan kapatın, sonra:
    - **Sistem Ayarları > Gizlilik ve Güvenlik**'i açın, aşağıdaki macSFTPClient mesajına inip **Yine de Aç**'a tıklayın ve parolanızla onaylayın; ya da
