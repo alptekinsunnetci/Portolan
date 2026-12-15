@@ -1,0 +1,86 @@
+# Copyright (c) 2026 <Alptekin Sünnetci - https://alptekin.sunnetci.net>
+#
+# Tests the Go core, builds the universal app and disk image on macOS, and
+# for a v* tag attaches the disk image to a draft release.
+
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Go tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+      - name: go vet
+        run: go vet ./...
+      - name: go test
+        run: go test -count=1 ./...
+
+  app:
+    name: macOS app
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the build number is the commit count
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Translations
+        run: go run ./tools/genstrings check
+      - name: Build
+        run: bash scripts/build.sh --universal
+      - name: Checksum
+        run: cd build && shasum -a 256 macSFTPClient-*.dmg | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macSFTPClient
+          path: |
+            build/macSFTPClient-*.dmg
+            build/SHA256SUMS.txt
+          if-no-files-found: error
+
+  release:
+    name: Draft release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, app]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: macSFTPClient
+          path: dist
+      - name: Create or update the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd dist
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" macSFTPClient-*.dmg SHA256SUMS.txt --repo "$REPO" --clobber
+          else
+            gh release create "$TAG" macSFTPClient-*.dmg SHA256SUMS.txt --repo "$REPO" \
+              --draft --title "macSFTPClient ${TAG#v}" --notes "macSFTPClient ${TAG#v}"
+          fi

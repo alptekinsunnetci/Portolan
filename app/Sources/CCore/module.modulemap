@@ -1,0 +1,5 @@
+module CCore [system] {
+    header "msccore.h"
+    link "msccore"
+    export *
+}

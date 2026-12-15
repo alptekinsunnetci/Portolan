@@ -1,0 +1,33 @@
+# Build output (scripts/build.sh): the Go core archive and its generated
+# header, generated .lproj folders, the app bundle and the disk image.
+/build/
+*.app
+*.dmg
+
+# Swift Package Manager and Xcode
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# Go
+*.test
+*.out
+*.prof
+coverage.*
+go.work
+go.work.sum
+
+# macOS
+.DS_Store
+._*
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Local secrets
+.env

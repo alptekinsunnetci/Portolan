@@ -1,0 +1,14 @@
+# Text files use LF everywhere (the build runs on macOS).
+* text=auto eol=lf
+*.sh text eol=lf
+*.swift text eol=lf
+*.go text eol=lf
+*.json text eol=lf
+*.plist text eol=lf
+*.strings text eol=lf
+
+# Binary files
+*.icns binary
+*.png binary
+*.dmg binary
+*.a binary

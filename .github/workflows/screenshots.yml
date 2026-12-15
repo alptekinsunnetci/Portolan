@@ -1,0 +1,69 @@
+# Copyright (c) 2026 <Alptekin Sünnetci - https://alptekin.sunnetci.net>
+#
+# Takes the README screenshots (docs/images) on a macOS runner: a debug
+# build runs a fixed scenario (app/Sources/macSFTPClient/Debug) against
+# tools/demoserver, once per language. Download the "screenshots" artifact
+# and copy the pictures you want into docs/images.
+
+name: Screenshots
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Build (debug)
+        run: bash scripts/build.sh --debug --skip-dmg
+      - name: Start the demo server
+        run: |
+          echo "127.0.0.1 example.com" | sudo tee -a /etc/hosts >/dev/null
+          go build -o "$RUNNER_TEMP/demoserver" ./tools/demoserver
+          mkdir -p "$HOME/Sites" "$RUNNER_TEMP/remote"
+          nohup "$RUNNER_TEMP/demoserver" -root "$RUNNER_TEMP/remote" -local "$HOME/Sites" -populate \
+            >"$RUNNER_TEMP/demoserver.log" 2>&1 &
+          sleep 3
+          cat "$RUNNER_TEMP/demoserver.log"
+      - name: Take the screenshots
+        run: |
+          APP="$PWD/build/macSFTPClient.app/Contents/MacOS/macSFTPClient"
+          OUT="$PWD/shots"
+          mkdir -p "$OUT"
+          defaults delete -g AppleInterfaceStyle 2>/dev/null || true # light appearance
+          shoot() { # shoot <set> <language>
+            echo "::group::$1 $2"
+            MSC_SCREENSHOTS="$OUT" MSC_SCREENSHOT_SET="$1" "$APP" -AppleLanguages "($2)" &
+            pid=$!
+            for _ in $(seq 1 180); do
+              kill -0 "$pid" 2>/dev/null || break
+              sleep 1
+            done
+            if kill -0 "$pid" 2>/dev/null; then
+              echo "timed out"
+              screencapture -x "$OUT/timeout-$1-$2.png" || true
+              kill "$pid" || true
+            fi
+            wait "$pid" || echo "exit status $?"
+            echo "::endgroup::"
+          }
+          # "full" sets a master password at the end, so it runs after the
+          # other languages and right before "unlock".
+          for lang in tr de ru az; do shoot main "$lang"; done
+          shoot full en
+          shoot unlock en
+          screencapture -x "$OUT/desktop.png" || true
+          ls -l "$OUT"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: shots

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Template for build/macSFTPClient.app/Contents/Info.plist. scripts/build.sh
+     replaces __VERSION__ (core/appinfo) and __BUILD__ (git commit count). The
+     usage descriptions and the display name are translated in
+     resources/i18n/infoplist.json (InfoPlist.strings). -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>macSFTPClient</string>
+	<key>CFBundleExecutable</key>
+	<string>macSFTPClient</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>net.sunnetci.macSFTPClient</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>macSFTPClient</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>__VERSION__</string>
+	<key>CFBundleVersion</key>
+	<string>__BUILD__</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>tr</string>
+		<string>de</string>
+		<string>ru</string>
+		<string>az</string>
+	</array>
+	<key>CFBundleAllowMixedLocalizations</key>
+	<true/>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.developer-tools</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 Alptekin Sünnetci</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSSupportsAutomaticTermination</key>
+	<false/>
+	<key>NSSupportsSuddenTermination</key>
+	<false/>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>macSFTPClient needs access to your Desktop folder to upload, download and sync the files you choose.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>macSFTPClient needs access to your Documents folder to upload, download and sync the files you choose.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>macSFTPClient needs access to your Downloads folder to upload, download and sync the files you choose.</string>
+	<key>NSNetworkVolumesUsageDescription</key>
+	<string>macSFTPClient needs access to network volumes to upload, download and sync the files you choose.</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>macSFTPClient needs access to removable volumes to upload, download and sync the files you choose.</string>
+</dict>
+</plist>

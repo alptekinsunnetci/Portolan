@@ -1,0 +1,193 @@
+# macSFTPClient
+
+[English](README.md) · **Türkçe** · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md)
+
+macOS için yerel (native) **SFTP, FTP ve FTPS** istemcisi. Birden fazla sunucuyu aynı anda açık tutar; her birinin kendi aktarım kuyruğu vardır. Uzak metin dosyaları için yerleşik bir düzenleyici ve otomatik klasör eşitleme de içerir.
+
+![Ana pencere](docs/images/main-tr.png)
+
+Sürüm **1.0** · macOS 13 Ventura ve üstü · Apple silicon ve Intel (universal uygulama) · Go ağ çekirdekli SwiftUI uygulaması; başka bir çalışma zamanı kurmak gerekmez
+
+Windows sürümü: [netio.winSftpClient](https://github.com/alptekinsunnetci/winSftpClient).
+
+## Özellikler
+
+- **Protokoller**
+
+  | Protokol | Varsayılan port | Not |
+  | --- | --- | --- |
+  | SFTP | 22 | SSH üzerinden. Parola ya da OpenSSH özel anahtarı (parolalı veya parolasız). |
+  | FTP | 21 | Şifrelenmez: parola ve dosyalar ağda açık gider. |
+  | FTPS, açık TLS (AUTH TLS) | 21 | Bağlantı düz başlar, sonra TLS'e geçer. |
+  | FTPS, örtük TLS | 990 | Bağlantı baştan TLS'tir. |
+
+- **Çoklu oturum.** Her bağlantı kenar çubuğunda bir oturum olarak açılır. Her oturumun kendi aktarım kuyruğu, eşitleme kuralları ve günlüğü vardır. Aynı sunucu birden fazla kez açılabilir.
+- **İki panelli dosya yöneticisi.** Solda bu Mac, sağda sunucu bulunur. Yeniden adlandırma, silme, klasör oluşturma, yol kopyalama ve yerel öğeyi Finder'da gösterme yapılabilir. SFTP'de ayrıca `chmod` yapılabilir. Silinen yerel öğeler Çöp Sepeti'ne taşınır.
+- **Sürükle bırak.** Finder'dan ya da sol panelden sunucu paneline bırakılan dosyalar yüklenir. Sunucudaki dosyalar sol panele sürüklenince indirilir.
+- **Aktarım kuyruğu.** Dosya ve klasörler yüklenir ya da indirilir. İlerleme, hız ve kalan süre gösterilir; işler iptal edilebilir ya da tekrar denenebilir. Bir dosyanın üzerine yazılmadan önce üzerine yazma, atlama ya da yalnızca boyutu farklı olanları gönderme seçilebilir; bu, yarıda kalan bir klasör aktarımını sürdürmek için kullanışlıdır. Dosyaların değiştirilme tarihi korunur.
+- **Uzak dosya düzenleyici.** Sunucudaki her metin dosyası düzenlenip kaydedilebilir: `.php`, `.asp`, `.aspx`, `.py`, `.go`, `.txt`, `.json`, `.xml`, `.conf` ve diğerleri. Kodlama ve satır sonları korunur. Ayrıntılar: [Uzak dosya düzenleyici](#uzak-dosya-düzenleyici).
+- **Otomatik klasör eşitleme.** Bu Mac'teki bir klasörde yapılan değişiklikler sunucudaki bir klasöre gönderilir. Ayrıntılar: [Otomatik klasör eşitleme](#otomatik-klasör-eşitleme).
+- **Otomatik yeniden bağlanma.** Bağlantı koparsa önce 2 sn sonra tekrar denenir; bekleme her seferinde ikiye katlanır ve en çok 1 dk olur. Yanlış parola ya da reddedilen anahtar durumunda yeniden denenmez.
+- **Sunucu doğrulaması.** SSH sunucu anahtarları ve güvenilmeyen FTPS sertifikaları ilk bağlantıda onaylatılır. Sonradan değişirlerse uyarı gösterilir ve varsayılan seçim reddetmektir.
+- **Parolalar Anahtar Zinciri'nde.** Kaydedilen parolalar ve anahtar parolaları macOS Anahtar Zinciri'nde tutulur, programın dosyalarına hiç yazılmaz. İsteğe bağlı ana parola, bağlantı listesinin tamamını şifreler. Ayrıntılar: [Güvenlik](#güvenlik).
+- **Beş dil.** Türkçe, English, Deutsch, Русский ve Azərbaycanca. Program macOS dilinizi izler; *Ayarlar > Genel > Dil* yalnızca bu programın dilini değiştirir.
+
+## Ekran görüntüleri
+
+| Uzak dosya düzenleyici (Türkçe metinli UTF-8 dosya) | Otomatik klasör eşitleme |
+| --- | --- |
+| ![Düzenleyici](docs/images/editor.png) | ![Eşitleme](docs/images/sync.png) |
+| **Bağlantı ayarları** | **Ana parola sorusu** |
+| ![Bağlantı](docs/images/connection.png) | ![Kilit](docs/images/unlock.png) |
+
+Ana pencere diğer dillerde: [English](docs/images/main-en.png) · [Deutsch](docs/images/main-de.png) · [Русский](docs/images/main-ru.png) · [Azərbaycanca](docs/images/main-az.png)
+
+## Kurulum
+
+1. [Releases](https://github.com/alptekinsunnetci/macSFTPClient/releases/latest) sayfasından `macSFTPClient-<sürüm>.dmg` dosyasını indirin, açın ve **macSFTPClient**'ı **Uygulamalar** (Applications) klasörüne sürükleyin.
+2. Uygulama Apple Developer ID ile imzalanmamış ve noter onayından (notarization) geçmemiştir. Bu yüzden macOS, indirilen kopyanın ilk açılışında uygulamayı doğrulayamadığını söyleyip açmaz. Uyarıyı, uygulamayı Çöp Sepeti'ne taşımadan kapatın, sonra:
+   - **Sistem Ayarları > Gizlilik ve Güvenlik**'i açın, aşağıdaki macSFTPClient mesajına inip **Yine de Aç**'a tıklayın ve parolanızla onaylayın; ya da
+   - yalnızca macOS 13 ve 14'te: Finder'da uygulamaya Control tuşuyla tıklayın, **Aç**'ı ve ardından yine **Aç**'ı seçin; ya da
+   - Terminal'de: `xattr -dr com.apple.quarantine /Applications/macSFTPClient.app`
+
+   Bu yalnızca bir kez gerekir. Kendi [derlediğiniz](#derleme) kopya bu adım olmadan açılır.
+
+## Başlarken
+
+1. **Yeni bağlantı…** (⌘N) düğmesine tıklayın. Protokolü seçip sunucu, kullanıcı ve parolayı (ya da anahtarı) girin.
+2. Kenar çubuğundaki kayıtlı bağlantıya çift tıklayarak (ya da ⌘O ile) oturumu açın.
+3. İki taraftan birinde dosyaları seçip **Yükle** ya da **İndir**'e tıklayın, karşı tarafa sürükleyin veya çift tıklayın. Sunucudaki bir metin dosyasına çift tıklamak onu düzenleyicide açar.
+
+| Tuş | İşlem |
+| --- | --- |
+| Çift tıklama / ⌘↓ | Klasörü açar ya da seçileni karşı tarafa aktarır |
+| ⌘⌫ | Siler (yerel öğeler Çöp Sepeti'ne gider) |
+| ⌘R | Yeniler |
+| ⇧⌘. | Bu Mac'teki gizli dosyaları gösterir |
+| ⌘N | Yeni bağlantı |
+| ⌘O | Seçili kayıtlı bağlantıyı açar |
+| ⇧⌘W | Oturumu kapatır |
+| ⌘, | Ayarlar |
+
+## Uzak dosya düzenleyici
+
+Sunucu panelindeki bir metin dosyasına çift tıklayın ya da sağ tıklayıp **Düzenle**'yi seçin. Dosya kendi penceresinde açılır; aynı anda birden fazla dosya düzenlenebilir.
+
+- **Kodlama algılanır ve korunur.** Desteklenenler: UTF-8 (BOM'lu veya BOM'suz), UTF-16 LE/BE, Windows-1254 ve ISO-8859-9 (Türkçe), Windows-1252, ISO-8859-1, ISO-8859-15 ve Mac OS Roman (Batı Avrupa), Windows-1251, KOI8-R ve CP866 (Kiril), Windows-1250 ve Windows-1257. Geçerli UTF-8 olmayan dosyalar program dilinin eski kod sayfasıyla okunur (Türkçe ve Azerbaycanca için Windows-1254, Rusça için Windows-1251, diğerleri için Windows-1252). Dosya aynı kodlamayla kaydedilir; böylece `ç ğ ı İ ö ş ü` ve diğer tüm karakterler olduğu gibi kalır.
+- **Satır sonları korunur.** LF, CRLF ve eski Mac CR desteklenir. Karışık satır sonları bildirilir.
+- **Kodlama ve satır sonu menüleri.** Başka bir kodlama seçildiğinde dosya ya o kodlamayla yeniden açılır (yanlış tahmin edildiyse) ya da kaydederken o kodlamaya dönüştürülür; örneğin Windows-1254'ten UTF-8'e. Satır sonu menüsü LF, CRLF ve CR arasında dönüştürür.
+- **Güvenlik önlemleri.**
+  - Seçilen kodlamada olmayan bir karakter varsa (ör. Windows-1254'te `ə`) kaydetme durur; satır ve sütun gösterilir ve UTF-8 olarak kaydetme önerilir.
+  - Dosya, siz açtıktan sonra sunucuda değiştiyse üzerine yazmadan önce sorulur.
+  - Bir dosya bayt bayt aynı şekilde çözülüp yeniden kodlanamıyorsa düzenleyici uyarır.
+  - İkili (binary) dosyalar ve 10 MB'tan büyük dosyalar açılmaz.
+  - Kaydedilmemiş değişiklikler varken pencereyi kapatmak ya da programdan çıkmak önce sorar.
+- **Yerinde kaydetme.** Dosya yerinde yazılır; böylece sunucudaki izinleri ve sahibi değişmez. Kaydetme başarısız olursa metniniz pencerede kalır ve tekrar deneyebilirsiniz.
+- **Düz metin.** Akıllı tırnaklar, akıllı tireler, metin değiştirme ve yazım düzeltme kapalıdır; kod yazdığınız gibi kaydedilir.
+- **Kısayollar.** ⌘S kaydet · ⌘F bul · ⌥⌘F bul ve değiştir · ⌘G sonrakini bul · ⌘Z geri al.
+
+## Otomatik klasör eşitleme
+
+Bir oturumda alttaki **Eşitleme** sekmesini açıp **Kural ekle…**'ye tıklayın.
+
+- **Bilgisayardaki klasör**: izlenecek klasör.
+- **Sunucudaki klasör**: değişikliklerin gideceği yer. Yoksa oluşturulur.
+- **Tam yansı** (isteğe bağlı): yerelde silinen ya da yeniden adlandırılan öğeler sunucuda da silinir ya da yeniden adlandırılır.
+- **Hariç tutulanlar**: `;` ile ayrılmış ad kalıpları, örneğin `*.tmp; .git; node_modules`. Bir klasör eşleşirse içindeki her şey atlanır. `.DS_Store` ve yaygın geçici dosyalar varsayılan olarak atlanır.
+- **Kendiliğinden başlat**: bağlantı açıldığında kural başlar.
+
+Bir kural başladığında önce iki klasörü karşılaştırır ve sunucuda eksik ya da farklı olanları gönderir. Sonra yerel klasörü yaklaşık saniyede bir tarayarak izler; çok büyük klasörler daha seyrek, en geç 30 saniyede bir taranır. Bir değişiklik fark edildikten yaklaşık bir saniye sonra gönderilir. Sürekli değişen bir dosya en az 10 saniyede bir gönderilir.
+
+- Eşitleme **tek yönlüdür**: bu Mac'ten sunucuya.
+- Tam yansı açık değilse sunucudan hiçbir şey silinmez.
+- Bağlantı koparsa değişiklikler biriktirilir. Yeniden bağlanınca klasörler tekrar karşılaştırılır; böylece hiçbir şey kaçmaz. **Şimdi eşitle** karşılaştırmayı istendiği anda yapar.
+- Yerel klasör boş görünüp uzak klasör boş değilse hiçbir şey silinmez. Bu, örneğin harici bir disk çıkarıldığında sunucuyu korur. Tam yansı `/` ya da giriş klasörüne yapılamaz.
+
+## Güvenlik
+
+Ayarlar `~/Library/Application Support/macSFTPClient` klasöründe durur (*Ayarlar > Genel*).
+
+| Ne | Nasıl korunur |
+| --- | --- |
+| Klasör | Yalnızca sizin macOS hesabınız açabilir (`0700` izni; dosyalar `0600`). |
+| Kaydedilen parolalar ve anahtar parolaları | **macOS Anahtar Zinciri**'nde tutulur (servis adı `net.sunnetci.macSFTPClient`), programın dosyalarına hiç yazılmaz. Yalnızca kutuyu işaretlerseniz kaydedilir; aksi halde her seferinde sorulur ve hiçbir yere yazılmaz. |
+| Sunucu, kullanıcı ve klasör bilgilerini içeren bağlantı listesi (`sessions.json`) | Varsayılan olarak okunabilir JSON'dur. **Ana parola** belirlenirse (*Ayarlar > Güvenlik*) dosyanın tamamı, paroladan **Argon2id** ile türetilen anahtarla **AES-256-GCM** kullanılarak şifrelenir. Program her açılışta parolayı sorar. |
+| Güvenilen SSH anahtarları ve FTPS sertifikaları (`known_hosts`, `known_certs`) | Sunucu adları, OpenSSH'ın `HashKnownHosts` ayarındaki gibi **özetlenerek (hash)** saklanır. |
+
+*Ayarlar > Güvenlik > Kayıtlı parolaları Anahtar Zinciri'nden sil* kayıtlı tüm parolaları tek adımda siler.
+
+Kalan riskler: Kendi hesabınızda çalışan kötü amaçlı bir yazılım sizin okuyabildiklerinizi okuyabilir ya da tuş vuruşlarınızı kaydedebilir. Düz FTP parolayı şifresiz gönderir; mümkünse SFTP ya da FTPS kullanın. Unutulan ana parola kurtarılamaz; program şifreli dosyayı kenara alıp boş bir listeyle başlayabilir.
+
+## Derleme
+
+macOS 13 ve üstü, Xcode 15 ve üstü (ya da Command Line Tools: `xcode-select --install`) ve Go 1.26 ya da daha yenisi gerekir.
+
+```sh
+bash scripts/build.sh              # build/macSFTPClient.app ve build/macSFTPClient-<sürüm>.dmg
+bash scripts/build.sh --universal  # Apple silicon + Intel
+bash scripts/run-dev.sh            # debug derleme; günlüğü görmek için Terminal'den başlatılır
+```
+
+Betik Go çekirdeğini statik kütüphane (`libmsccore.a`) olarak derler, çevirileri üretir, `app/` klasöründeki Swift paketini derler, uygulama paketini oluşturup ad-hoc imzalar ve disk görüntüsünü hazırlar. Seçenekleri `bash scripts/build.sh --help` listeler. GitHub Actions her push'ta universal disk görüntüsünü derler (`.github/workflows/build.yml`).
+
+Go testleri süreç içinde gerçek SSH/SFTP ve FTP/FTPS sunucuları başlatır ve her platformda çalışır:
+
+```sh
+go test ./...
+```
+
+Programı sunucu olmadan denemek için demo sunucuyu başlatın ve `127.0.0.1`, port `2222`, kullanıcı `demo`, parola `demo` ile bağlanın:
+
+```sh
+go run ./tools/demoserver -root /tmp/demo -local ~/Sites -populate
+```
+
+### Proje yapısı
+
+```text
+app/                       SwiftUI uygulaması (Swift paketi)
+  Sources/macSFTPClient/   pencereler ve görünümler, düzenleyici, Anahtar Zinciri, çekirdek istemcisi
+  Sources/CCore/           Go çekirdeğinin C başlık dosyası
+core/bridge/               uygulama ile çekirdek arasındaki JSON API (sözleşme: api.go)
+core/cbridge/              C giriş noktaları; libmsccore.a olarak derlenir
+core/remote/               SFTP / FTP / FTPS dosya sistemleri, sunucu anahtarı ve sertifika denetimi
+core/transfer/             aktarım işleri ve kuyruk
+core/syncer/               otomatik klasör eşitleme
+core/textenc/              düzenleyici için kodlama ve satır sonları
+core/config/               kayıtlı bağlantılar ve ana parola
+core/i18n/                 çekirdek mesajlarının çevirileri
+resources/                 Info.plist, uygulama simgesi, uygulama çevirileri (i18n/*.json)
+scripts/                   build.sh, run-dev.sh
+tools/                     genstrings (çeviriler), mkicns (simge), demoserver
+docs/                      mimari notları, ekran görüntüleri
+```
+
+Parçaların birbirine nasıl bağlandığı [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) dosyasında anlatılır.
+
+### Çeviriler
+
+Türkçe metin, gettext tarzında mesaj anahtarıdır.
+
+- **Uygulama metinleri** (Swift, `L("…")`) `resources/i18n/<dil>.json` dosyalarında çevrilir. `go run ./tools/genstrings missing -lang de` eksik Almanca metinleri JSON olarak listeler; `go run ./tools/genstrings check` her dili eksik ya da kullanılmayan girdiler ve uyuşmayan `%@`/`%ld` yer tutucuları için denetler. Derleme de aynı denetimi yapar.
+- **Çekirdek mesajları** (Go) `core/i18n/catalog_<dil>.go` dosyalarında çevrilir; `go test ./core/i18n` bunları denetler.
+
+## Kısıtlar
+
+- PuTTY `.ppk` anahtarları doğrudan okunmaz. PuTTYgen'de *Conversions > Export OpenSSH key* ile dönüştürün.
+- FTP ve FTPS'te izinler değiştirilemez ve listelenmez.
+- FTP yalnızca pasif modda çalışır. Veri bağlantıları, sunucunun bildirdiği adrese değil bağlandığınız adrese yapılır; bu, NAT sorunlarını önler.
+- Eşitleme değişiklikleri klasörü tarayarak fark eder; çok büyük klasörlerde bir değişikliğin fark edilmesi 30 saniyeyi bulabilir.
+- Uygulama noter onaylı değildir ve Mac App Store'da yoktur; bkz. [Kurulum](#kurulum).
+
+## Lisans
+
+macSFTPClient, [Commons Clause koşullu Apache License 2.0](LICENSE) ile lisanslanmıştır.
+
+- Programı ücretsiz kullanabilir, kopyalayabilir ve değiştirebilirsiniz; şirket içinde kullanım da buna dahildir.
+- Satış hakkı lisansa dahil değildir. Yazılımın kendisini ya da değerini tamamen veya büyük ölçüde ondan alan ücretli bir ürün veya hizmeti (ücretli barındırma ve destek dahil) satmak için yazarın ayrıca izin vermesi gerekir. İletişim: <https://alptekin.sunnetci.net>
+
+Bağlayıcı olan lisans metnidir; bu özet yalnızca kolaylık içindir. Programın kullandığı üçüncü taraf kütüphaneler kendi lisanslarına tabidir.
+
+---
+
+© 2026 Alptekin Sünnetci · <https://alptekin.sunnetci.net>
