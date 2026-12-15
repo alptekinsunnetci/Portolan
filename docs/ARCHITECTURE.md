@@ -9,7 +9,7 @@ It has two halves:
 | Part | Language | Where | Does |
 | --- | --- | --- | --- |
 | Core | Go | `core/` | Protocols, transfers, sync, encodings, saved connections, translations of its own texts |
-| App | Swift (SwiftUI + a little AppKit) | `app/` | Windows, menus, dialogs, Keychain, Trash, Finder drag and drop |
+| App | Swift (SwiftUI, AppKit for the file tables and the editor) | `app/` | Windows, menus, dialogs, Keychain, Trash, Finder drag and drop |
 
 The core is compiled into a static library (`libmsccore.a`) with four C
 functions (`app/Sources/CCore/msccore.h`). Swift sends JSON requests and
@@ -36,6 +36,7 @@ tools/demoserver/ local SFTP server with a sample site, for trying the app and f
 scripts/build.sh  builds everything into build/macSFTPClient.app and a .dmg
 .github/workflows/build.yml        Go tests (Linux, macOS), universal app and .dmg; draft release for v* tags
 .github/workflows/screenshots.yml  README screenshots (manual run)
+.github/workflows/clicks.yml       mouse checks for the file tables (pushes to main that touch the app, or manual run)
 ```
 
 ## Screenshots
@@ -47,6 +48,24 @@ connect, transfer a few files, start the sync rule, open the editor and
 the connection sheet, then set a master password for the unlock picture.
 The tour is compiled only into debug builds (`#if DEBUG`). The pictures in
 `docs/images` come from the workflow's `screenshots` artifact.
+
+## File tables
+
+The two file lists are AppKit tables (`NSTableView`, in
+`Views/FileTable.swift`) inside the SwiftUI window, so clicks, double-clicks,
+⌘- and ⇧-clicks, right-clicks, Return, type-select and dragging rows use the
+table's own handling wherever a row is clicked. `FilePaneModel` stays the
+source of truth: the table copies its rows when `rowsVersion` changes and
+writes the selection back as the user changes it. Local rows are dragged as
+file URLs (to the remote pane or Finder); remote rows as an internal
+pasteboard type that only the local pane accepts. A drop on a folder row goes
+into that folder.
+
+`clicks.yml` checks this on a macOS runner: a debug build connects to
+`tools/demoserver` (`MSC_SCREENSHOT_SET=clicks`) and
+`Debug/ClickTest.swift` clicks, double-clicks, right-clicks and drags rows of
+both panes with real mouse events, then fails on any `FAIL` line in
+`clicks.txt`.
 
 ## Threading
 

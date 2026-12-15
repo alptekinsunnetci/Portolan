@@ -2,65 +2,22 @@
 
 import AppKit
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// One file pane: header with the path bar, the file table and the footer.
+/// The table handles dropped files itself (see FileTable).
 @MainActor
 struct FilePaneView: View {
     @ObservedObject var pane: FilePaneModel
     @ObservedObject var session: SessionModel
-    var focus: FocusState<PaneSide?>.Binding
-    @State var dropTargeted = false
 
     var body: some View {
         VStack(spacing: 0) {
             PaneHeader(pane: pane, session: session)
             Divider()
-            FileTable(pane: pane, session: session, focus: focus)
-                .overlay {
-                    dropHighlight
-                }
-                .onDrop(of: acceptedTypes, isTargeted: $dropTargeted) { providers in
-                    handleDrop(providers)
-                }
+            FileTable(pane: pane, session: session, showsPermissions: session.showsPermissions)
             Divider()
             PaneFooter(pane: pane)
         }
-    }
-
-    private var acceptedTypes: [UTType] {
-        return pane.isRemote ? [UTType.fileURL] : [UTType.plainText]
-    }
-
-    private var dropHighlight: some View {
-        RoundedRectangle(cornerRadius: 4)
-            .stroke(Color.accentColor, lineWidth: dropTargeted ? 2 : 0)
-            .allowsHitTesting(false)
-    }
-
-    private func handleDrop(_ providers: [NSItemProvider]) -> Bool {
-        if pane.isRemote {
-            // Files from Finder or from the local pane: upload.
-            let target = pane.path
-            let s = session
-            DropSupport.loadFileURLs(providers) { urls in
-                let paths = urls.filter { url in url.isFileURL }.map { url in url.path }
-                if !paths.isEmpty {
-                    s.uploadFiles(paths, to: target)
-                }
-            }
-            return true
-        }
-        // Rows dragged from the remote pane: download.
-        let target = pane.path
-        let s = session
-        DropSupport.loadRemotePayload(providers) { payload in
-            guard let payload = payload, payload.sessionID == s.coreID else {
-                return
-            }
-            s.downloadPaths(payload.paths, to: target)
-        }
-        return true
     }
 }
 

@@ -1,0 +1,71 @@
+# Copyright (c) 2026 <Alptekin Sünnetci - https://alptekin.sunnetci.net>
+#
+# Mouse checks for the file tables: a debug build clicks, double-clicks,
+# right-clicks and drags rows of both panes while connected to
+# tools/demoserver (app/Sources/macSFTPClient/Debug/ClickTest.swift) and
+# fails on any FAIL.
+
+name: Click test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "core/**"
+      - "tools/demoserver/**"
+      - "scripts/build.sh"
+      - ".github/workflows/clicks.yml"
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  clicks:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Build (debug)
+        run: bash scripts/build.sh --debug --skip-dmg
+      - name: Start the demo server
+        run: |
+          echo "127.0.0.1 example.com" | sudo tee -a /etc/hosts >/dev/null
+          go build -o "$RUNNER_TEMP/demoserver" ./tools/demoserver
+          mkdir -p "$HOME/Sites" "$RUNNER_TEMP/remote"
+          nohup "$RUNNER_TEMP/demoserver" -root "$RUNNER_TEMP/remote" -local "$HOME/Sites" -populate \
+            >"$RUNNER_TEMP/demoserver.log" 2>&1 &
+          sleep 3
+          cat "$RUNNER_TEMP/demoserver.log"
+      - name: Click test
+        run: |
+          APP="$PWD/build/macSFTPClient.app/Contents/MacOS/macSFTPClient"
+          OUT="$PWD/clicks"
+          mkdir -p "$OUT"
+          defaults delete -g AppleInterfaceStyle 2>/dev/null || true
+          MSC_SCREENSHOTS="$OUT" MSC_SCREENSHOT_SET=clicks "$APP" -AppleLanguages "(en)" 2>"$OUT/app.log" &
+          pid=$!
+          for _ in $(seq 1 240); do
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+          done
+          if kill -0 "$pid" 2>/dev/null; then
+            echo "timed out"
+            screencapture -x "$OUT/timeout.png" || true
+            kill "$pid" || true
+          fi
+          wait "$pid" || echo "exit status $?"
+          cat "$OUT/app.log"
+          echo "------"
+          cat "$OUT/clicks.txt"
+          test -s "$OUT/clicks.txt"
+          ! grep -q '^FAIL' "$OUT/clicks.txt"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: clicks
+          path: clicks

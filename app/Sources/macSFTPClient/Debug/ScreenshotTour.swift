@@ -7,7 +7,7 @@ import SwiftUI
 /// Takes the README screenshots (debug builds only; release builds do not
 /// contain this file's code). Started by .github/workflows/screenshots.yml:
 ///
-///     MSC_SCREENSHOTS=<folder> MSC_SCREENSHOT_SET=full|main|unlock macSFTPClient
+///     MSC_SCREENSHOTS=<folder> MSC_SCREENSHOT_SET=full|main|unlock|clicks macSFTPClient
 ///
 /// It needs tools/demoserver on 127.0.0.1:2222 (user and password "demo")
 /// with its sample site, and example.com pointing at 127.0.0.1.
@@ -41,7 +41,12 @@ enum ScreenshotTour {
             log("no main window")
             return
         }
-        place(window, width: 1280, height: 800)
+        // The mouse checks keep the window on the runner's 1024 x 768 screen.
+        if set == "clicks" {
+            place(window, width: 1010, height: 700)
+        } else {
+            place(window, width: 1280, height: 800)
+        }
         await pause(1.5)
 
         if set == "unlock" {
@@ -75,6 +80,10 @@ enum ScreenshotTour {
         }
         session.remote.load(remoteSite)
         _ = await waitFor(seconds: 10, { session.remote.path == remoteSite && !session.remote.loading ? true : nil })
+        if set == "clicks" {
+            await ClickTest.run(window: window, session: session, outputDir: outputDir)
+            return
+        }
 
         // A few finished transfers, and the sync rule running.
         await enqueue(session, "upload", [localSite + "/index.php", localSite + "/hakkımızda.php",
@@ -233,7 +242,7 @@ enum ScreenshotTour {
         })
     }
 
-    private static func editorWindow(besides main: NSWindow) -> NSWindow? {
+    static func editorWindow(besides main: NSWindow) -> NSWindow? {
         return NSApp.windows.first(where: { w in
             w !== main && w.isVisible && w.windowController is EditorWindowController
         })
@@ -258,7 +267,7 @@ enum ScreenshotTour {
 
     /// Saves <name>.png with screencapture (window with its shadow) and
     /// <name>-view.png drawn by AppKit, in case the first one is blank.
-    private static func capture(_ window: NSWindow, _ name: String) async {
+    static func capture(_ window: NSWindow, _ name: String) async {
         window.displayIfNeeded()
         let path = (outputDir as NSString).appendingPathComponent(name + ".png")
         let number = window.windowNumber
@@ -288,7 +297,7 @@ enum ScreenshotTour {
 
     // MARK: - Helpers
 
-    private static func waitFor<T>(seconds: Double, _ check: @MainActor () -> T?) async -> T? {
+    static func waitFor<T>(seconds: Double, _ check: @MainActor () -> T?) async -> T? {
         let deadline = Date().addingTimeInterval(seconds)
         while Date() < deadline {
             if let value = check() {
@@ -299,11 +308,11 @@ enum ScreenshotTour {
         return nil
     }
 
-    private static func pause(_ seconds: Double) async {
+    static func pause(_ seconds: Double) async {
         try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
     }
 
-    private static func log(_ text: String) {
+    static func log(_ text: String) {
         FileHandle.standardError.write(Data(("[screenshots] " + text + "\n").utf8))
     }
 }

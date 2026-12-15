@@ -15,6 +15,8 @@ final class FilePaneModel: ObservableObject {
     @Published var pathField = ""
     @Published private(set) var parent = ""
     @Published private(set) var rows: [Entry] = []
+    /// Grows whenever rows is rebuilt, so the table knows when to reload.
+    private(set) var rowsVersion = 0
     @Published private(set) var summary = ""
     @Published var selection = Set<String>()
     @Published var sortOrder: [KeyPathComparator<Entry>] = [KeyPathComparator(\Entry.sortName)] {
@@ -120,6 +122,7 @@ final class FilePaneModel: ObservableObject {
         let sorted = visible.sorted(using: sortOrder)
         let folders = sorted.filter { entry in entry.isDir }
         let files = sorted.filter { entry in !entry.isDir }
+        rowsVersion += 1
         rows = folders + files
     }
 

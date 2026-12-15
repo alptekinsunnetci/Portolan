@@ -4,20 +4,20 @@ import AppKit
 import SwiftUI
 
 /// The detail of an open session: both file panes above, transfers, sync
-/// and log below.
+/// and log below. The file tables report which of them has the keyboard
+/// focus (session.focusedPane).
 @MainActor
 struct SessionView: View {
     @ObservedObject var session: SessionModel
-    @FocusState var focus: PaneSide?
 
     var body: some View {
         VStack(spacing: 0) {
             SessionStatusBanner(session: session)
             VSplitView {
                 HSplitView {
-                    FilePaneView(pane: session.local, session: session, focus: $focus)
+                    FilePaneView(pane: session.local, session: session)
                         .frame(minWidth: 340, maxWidth: .infinity, maxHeight: .infinity)
-                    FilePaneView(pane: session.remote, session: session, focus: $focus)
+                    FilePaneView(pane: session.remote, session: session)
                         .frame(minWidth: 340, maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(minHeight: 260, maxHeight: .infinity)
@@ -27,9 +27,6 @@ struct SessionView: View {
         }
         .navigationTitle(Text(verbatim: session.title))
         .navigationSubtitle(Text(verbatim: session.subtitle))
-        .onChange(of: focus) { newValue in
-            session.focusedPane = newValue
-        }
     }
 }
 
