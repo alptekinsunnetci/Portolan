@@ -15,7 +15,7 @@ const (
 	Name = "macSFTPClient"
 
 	// Version is the release version (scripts/build.sh reads this line).
-	Version = "1.0.0"
+	Version = "1.0.1"
 
 	// Copyright is shown in the about box.
 	Copyright = "© 2026 Alptekin Sünnetci"
@@ -26,10 +26,14 @@ const (
 
 // ShortVersion is Version without a trailing ".0", e.g. "1.0" for "1.0.0".
 func ShortVersion() string {
-	if len(Version) > 2 && Version[len(Version)-2:] == ".0" {
-		return Version[:len(Version)-2]
+	return shortVersion(Version)
+}
+
+func shortVersion(v string) string {
+	if len(v) > 2 && v[len(v)-2:] == ".0" {
+		return v[:len(v)-2]
 	}
-	return Version
+	return v
 }
 
 var (

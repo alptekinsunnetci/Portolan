@@ -40,7 +40,12 @@ func TestSetDataDirIsPrivate(t *testing.T) {
 }
 
 func TestShortVersion(t *testing.T) {
-	if got := ShortVersion(); got != "1.0" {
+	for v, want := range map[string]string{"1.0.0": "1.0", "1.0.1": "1.0.1", "1.2.0": "1.2", "2.10": "2.10"} {
+		if got := shortVersion(v); got != want {
+			t.Errorf("shortVersion(%q) = %q, want %q", v, got, want)
+		}
+	}
+	if got := ShortVersion(); got != shortVersion(Version) {
 		t.Fatalf("ShortVersion() = %q", got)
 	}
 }
