@@ -1,4 +1,4 @@
-module github.com/alptekinsunnetci/macSFTPClient
+module github.com/alptekinsunnetci/Portolan
 
 go 1.26.0
 

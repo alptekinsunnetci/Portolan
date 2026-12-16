@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/appinfo"
-	"github.com/alptekinsunnetci/macSFTPClient/core/config"
+	"github.com/alptekinsunnetci/Portolan/core/appinfo"
+	"github.com/alptekinsunnetci/Portolan/core/config"
 )
 
 // TestGlobalEntryPoints drives the functions behind MSC_Init, MSC_Call and
@@ -41,7 +41,7 @@ func TestGlobalEntryPoints(t *testing.T) {
 		global.mu.Unlock()
 		c.Shutdown()
 	})
-	if r := resp.Result; r.Name != "macSFTPClient" || r.Version != appinfo.Version || r.Store.Locked || r.Store.HasMasterPassword {
+	if r := resp.Result; r.Name != "Portolan" || r.Version != appinfo.Version || r.Store.Locked || r.Store.HasMasterPassword {
 		t.Fatalf("init result %+v", r)
 	}
 	if st, err := os.Stat(dir); err != nil || !st.IsDir() {
@@ -50,7 +50,7 @@ func TestGlobalEntryPoints(t *testing.T) {
 	// A second Init keeps the first core (and its language and folder).
 	other := `{"dataDir":` + string(mustJSON(t, filepath.Join(t.TempDir(), "other"))) + `}`
 	resp.Result = nil
-	if err := json.Unmarshal(Init([]byte(other)), &resp); err != nil || resp.Result == nil || resp.Result.Name != "macSFTPClient" {
+	if err := json.Unmarshal(Init([]byte(other)), &resp); err != nil || resp.Result == nil || resp.Result.Name != "Portolan" {
 		t.Fatalf("second init: %v", err)
 	}
 	if got, _ := appinfo.DataDir(); got != dir {

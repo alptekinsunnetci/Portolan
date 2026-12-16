@@ -23,7 +23,7 @@ func TestBuild(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	text, err := build("github.com/alptekinsunnetci/macSFTPClient/core/cbridge", checkouts)
+	text, err := build("github.com/alptekinsunnetci/Portolan/core/cbridge", checkouts)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,11 +39,11 @@ func TestBuild(t *testing.T) {
 			t.Errorf("notices lack %q", want)
 		}
 	}
-	if strings.Contains(text, "macSFTPClient v") || strings.Contains(text, "Commons Clause") {
+	if strings.Contains(text, "Portolan v") || strings.Contains(text, "Commons Clause") {
 		t.Error("the app's own module must not be listed")
 	}
 
-	if _, err := build("github.com/alptekinsunnetci/macSFTPClient/core/cbridge", filepath.Join(app, "missing")); err == nil {
+	if _, err := build("github.com/alptekinsunnetci/Portolan/core/cbridge", filepath.Join(app, "missing")); err == nil {
 		t.Error("a missing Swift package must fail")
 	}
 }

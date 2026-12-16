@@ -13,7 +13,7 @@ import (
 	"unicode/utf16"
 	"unicode/utf8"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/i18n"
+	"github.com/alptekinsunnetci/Portolan/core/i18n"
 	"golang.org/x/text/encoding/charmap"
 )
 

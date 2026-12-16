@@ -11,7 +11,7 @@ import (
 
 	ftpserver "github.com/fclairamb/ftpserverlib"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/testutil"
+	"github.com/alptekinsunnetci/Portolan/core/testutil"
 )
 
 // termOutput returns the output of terminal id in the events after mark.

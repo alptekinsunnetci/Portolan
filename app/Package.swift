@@ -1,7 +1,7 @@
 // swift-tools-version:5.9
 // Built by scripts/build.sh, which first compiles the Go core into
 // build/core/libmsccore.a and afterwards wraps the binary into
-// build/macSFTPClient.app.
+// build/Portolan.app.
 //
 // SwiftTerm (MIT license, https://github.com/migueldeicaza/SwiftTerm) draws
 // the terminal. Its 1.21 line still builds with Xcode 16; its notice is
@@ -12,10 +12,10 @@ import PackageDescription
 let coreLibDir = Context.packageDirectory + "/../build/core"
 
 let package = Package(
-    name: "macSFTPClient",
+    name: "Portolan",
     platforms: [.macOS(.v13)],
     products: [
-        .executable(name: "macSFTPClient", targets: ["macSFTPClient"]),
+        .executable(name: "Portolan", targets: ["Portolan"]),
     ],
     dependencies: [
         .package(url: "https://github.com/migueldeicaza/SwiftTerm", exact: "1.21.0"),
@@ -24,12 +24,12 @@ let package = Package(
         // C declarations of the Go core (core/cbridge).
         .systemLibrary(name: "CCore", path: "Sources/CCore"),
         .executableTarget(
-            name: "macSFTPClient",
+            name: "Portolan",
             dependencies: [
                 "CCore",
                 .product(name: "SwiftTerm", package: "SwiftTerm"),
             ],
-            path: "Sources/macSFTPClient",
+            path: "Sources/Portolan",
             linkerSettings: [
                 .unsafeFlags(["-L\(coreLibDir)"]),
                 // Needed by the Go runtime and crypto/x509 on macOS.

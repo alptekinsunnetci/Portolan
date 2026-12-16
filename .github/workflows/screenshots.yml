@@ -1,7 +1,7 @@
 # Copyright (c) 2026 <Alptekin Sünnetci - https://alptekin.sunnetci.net>
 #
 # Takes the README screenshots (docs/images) on a macOS runner: a debug
-# build runs a fixed scenario (app/Sources/macSFTPClient/Debug) against
+# build runs a fixed scenario (app/Sources/Portolan/Debug) against
 # tools/demoserver, once per language. Download the "screenshots" artifact
 # and copy the pictures you want into docs/images.
 
@@ -35,7 +35,7 @@ jobs:
           cat "$RUNNER_TEMP/demoserver.log"
       - name: Take the screenshots
         run: |
-          APP="$PWD/build/macSFTPClient.app/Contents/MacOS/macSFTPClient"
+          APP="$PWD/build/Portolan.app/Contents/MacOS/Portolan"
           OUT="$PWD/shots"
           mkdir -p "$OUT"
           defaults delete -g AppleInterfaceStyle 2>/dev/null || true # light appearance

@@ -10,9 +10,9 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/appinfo"
-	"github.com/alptekinsunnetci/macSFTPClient/core/remote"
-	"github.com/alptekinsunnetci/macSFTPClient/core/syncer"
+	"github.com/alptekinsunnetci/Portolan/core/appinfo"
+	"github.com/alptekinsunnetci/Portolan/core/remote"
+	"github.com/alptekinsunnetci/Portolan/core/syncer"
 )
 
 func useDataDir(t *testing.T) string {

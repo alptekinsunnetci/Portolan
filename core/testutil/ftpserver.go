@@ -42,7 +42,7 @@ func (d *FTPServer) GetSettings() (*ftpserver.Settings, error) {
 
 // ClientConnected implements ftpserver.MainDriver.
 func (d *FTPServer) ClientConnected(cc ftpserver.ClientContext) (string, error) {
-	return "macSFTPClient test", nil
+	return "Portolan test", nil
 }
 
 // ClientDisconnected implements ftpserver.MainDriver.
@@ -100,7 +100,7 @@ func SelfSignedCert(t *testing.T) tls.Certificate {
 	}
 	tmpl := &x509.Certificate{
 		SerialNumber: big.NewInt(time.Now().UnixNano()),
-		Subject:      pkix.Name{CommonName: "macSFTPClient test"},
+		Subject:      pkix.Name{CommonName: "Portolan test"},
 		NotBefore:    time.Now().Add(-time.Hour),
 		NotAfter:     time.Now().Add(24 * time.Hour),
 		IPAddresses:  []net.IP{net.ParseIP("127.0.0.1")},

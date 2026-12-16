@@ -13,9 +13,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/appinfo"
-	"github.com/alptekinsunnetci/macSFTPClient/core/config"
-	"github.com/alptekinsunnetci/macSFTPClient/core/i18n"
+	"github.com/alptekinsunnetci/Portolan/core/appinfo"
+	"github.com/alptekinsunnetci/Portolan/core/config"
+	"github.com/alptekinsunnetci/Portolan/core/i18n"
 )
 
 // Core is one instance of the Go core: the saved connections, the open
@@ -91,7 +91,7 @@ func (c *Core) Call(request []byte) (out []byte) {
 	defer func() {
 		if r := recover(); r != nil {
 			out = marshalResponse(nil, &Error{Code: ErrCodeGeneric, Message: Tf("Beklenmeyen hata: %v", r)})
-			fmt.Fprintf(os.Stderr, "macSFTPClient core: panic: %v\n%s", r, debug.Stack())
+			fmt.Fprintf(os.Stderr, "Portolan core: panic: %v\n%s", r, debug.Stack())
 		}
 	}()
 	var req Request
@@ -220,6 +220,11 @@ func init() {
 		MethodProfilesList:   handler((*Core).profilesList),
 		MethodProfilesSave:   handler((*Core).profilesSave),
 		MethodProfilesDelete: handler((*Core).profilesDelete),
+		MethodProfilesMove:   handler((*Core).profilesMove),
+		MethodFoldersList:    handler((*Core).foldersList),
+		MethodFolderCreate:   handler((*Core).folderCreate),
+		MethodFolderRename:   handler((*Core).folderRename),
+		MethodFolderDelete:   handler((*Core).folderDelete),
 
 		MethodSessionOpen:       handler((*Core).sessionOpen),
 		MethodSessionClose:      handler((*Core).sessionClose),
@@ -263,6 +268,9 @@ func init() {
 		MethodTerminalWrite:  handler((*Core).terminalWrite),
 		MethodTerminalResize: handler((*Core).terminalResize),
 		MethodTerminalClose:  handler((*Core).terminalClose),
+
+		MethodRDPInput:     handler((*Core).rdpInput),
+		MethodRDPClipboard: handler((*Core).rdpClipboardSet),
 	}
 }
 

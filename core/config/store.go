@@ -14,13 +14,14 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/appinfo"
-	"github.com/alptekinsunnetci/macSFTPClient/core/i18n"
-	"github.com/alptekinsunnetci/macSFTPClient/core/remote"
-	"github.com/alptekinsunnetci/macSFTPClient/core/syncer"
+	"github.com/alptekinsunnetci/Portolan/core/appinfo"
+	"github.com/alptekinsunnetci/Portolan/core/i18n"
+	"github.com/alptekinsunnetci/Portolan/core/remote"
+	"github.com/alptekinsunnetci/Portolan/core/syncer"
 )
 
 // Profile is a saved connection. It never holds a password or key
@@ -38,6 +39,20 @@ type Profile struct {
 	KeyPath      string `json:"keyPath,omitempty"`
 	LocalDir     string `json:"localDir,omitempty"`
 	RemoteDir    string `json:"remoteDir,omitempty"`
+	// Folder is where the connection is filed in the list: a path of folder
+	// names joined with "/" ("Customers/ACME"); empty is the top level.
+	Folder string `json:"folder,omitempty"`
+
+	// Remote Desktop options (Protocol "rdp").
+	//
+	// RDPResolution is the desktop size as "WIDTHxHEIGHT"; empty means the
+	// size of the app's window when connecting.
+	RDPResolution string `json:"rdpResolution,omitempty"`
+	// RDPFastGraphics trades colour depth for speed on slow links.
+	RDPFastGraphics bool `json:"rdpFastGraphics,omitempty"`
+	// RDPKeyboard is the Windows keyboard layout id as 8 hex digits
+	// ("0000041F"); empty means the layout the Mac is using.
+	RDPKeyboard string `json:"rdpKeyboard,omitempty"`
 
 	SyncRules []syncer.Rule `json:"syncRules,omitempty"`
 }
@@ -49,7 +64,7 @@ func (p *Profile) Config(password, passphrase string) remote.Config {
 	if !remote.IsSSH(proto) || auth != remote.AuthKey {
 		auth = remote.AuthPassword // keys are an SSH feature
 	}
-	return remote.Config{
+	cfg := remote.Config{
 		Protocol:   proto,
 		Host:       p.Host,
 		Port:       p.Port,
@@ -59,6 +74,47 @@ func (p *Profile) Config(password, passphrase string) remote.Config {
 		KeyPath:    p.KeyPath,
 		Passphrase: passphrase,
 	}
+	if proto == remote.ProtoRDP {
+		cfg.KeyPath, cfg.Passphrase = "", ""
+		cfg.RDP.FastGraphics = p.RDPFastGraphics
+		cfg.RDP.Width, cfg.RDP.Height, _ = ParseResolution(p.RDPResolution)
+		cfg.RDP.KeyboardLayout, _ = ParseKeyboardLayout(p.RDPKeyboard)
+	}
+	return cfg
+}
+
+// ParseResolution reads a desktop size written "WIDTHxHEIGHT". An empty
+// string gives 0, 0 and no error (the window size is used then).
+func ParseResolution(s string) (w, h int, err error) {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return 0, 0, nil
+	}
+	ws, hs, ok := strings.Cut(strings.ToLower(strings.ReplaceAll(s, "×", "x")), "x")
+	if ok {
+		w, err = strconv.Atoi(strings.TrimSpace(ws))
+		if err == nil {
+			h, err = strconv.Atoi(strings.TrimSpace(hs))
+		}
+	}
+	if !ok || err != nil || w < remote.RDPMinWidth || h < remote.RDPMinHeight || w > remote.RDPMaxSide || h > remote.RDPMaxSide {
+		return 0, 0, fmt.Errorf(i18n.T("Geçersiz ekran çözünürlüğü: %s (örnek: 1920x1080)"), s)
+	}
+	return w, h, nil
+}
+
+// ParseKeyboardLayout reads a Windows keyboard layout id written in hex
+// ("0000041F" or "41F"). An empty string gives 0 (use the Mac's layout).
+func ParseKeyboardLayout(s string) (uint32, error) {
+	s = strings.TrimPrefix(strings.ToLower(strings.TrimSpace(s)), "0x")
+	if s == "" {
+		return 0, nil
+	}
+	v, err := strconv.ParseUint(s, 16, 32)
+	if err != nil || v == 0 {
+		return 0, fmt.Errorf(i18n.T("Geçersiz klavye düzeni: %s"), s)
+	}
+	return uint32(v), nil
 }
 
 // Clone returns a deep copy (the sync rules are not shared).
@@ -86,6 +142,9 @@ func (p *Profile) DisplayName() string {
 type Store struct {
 	path     string
 	Profiles []*Profile
+	// folders are the folders the user created, kept even while empty
+	// (see Folders for every folder in use).
+	folders []string
 
 	sealed *sealedData // the encrypted contents while locked
 	key    []byte      // master key while unlocked; nil without a master password
@@ -96,6 +155,7 @@ type Store struct {
 type storeFile struct {
 	Version   int         `json:"version"`
 	Profiles  []*Profile  `json:"sessions,omitempty"`
+	Folders   []string    `json:"folders,omitempty"`
 	Encrypted *sealedData `json:"encrypted,omitempty"`
 }
 
@@ -132,6 +192,7 @@ func LoadFrom(path string) (*Store, error) {
 		return s, nil
 	}
 	s.setProfiles(f.Profiles)
+	s.setFolders(f.Folders)
 	return s, nil
 }
 
@@ -147,6 +208,7 @@ func (s *Store) setProfiles(ps []*Profile) {
 		if p.ID == "" {
 			p.ID = NewID()
 		}
+		p.Folder = NormalizeFolder(p.Folder)
 		kept = append(kept, p)
 	}
 	s.Profiles = kept
@@ -176,6 +238,7 @@ func (s *Store) Unlock(password string) error {
 	s.key, s.salt, s.kdf = key, s.sealed.Salt, s.sealed.params()
 	s.sealed = nil
 	s.setProfiles(f.Profiles)
+	s.setFolders(f.Folders)
 	return nil
 }
 
@@ -238,6 +301,7 @@ func (s *Store) ResetLocked() (string, error) {
 	}
 	s.sealed, s.key = nil, nil
 	s.Profiles = nil
+	s.folders = nil
 	return backup, nil
 }
 
@@ -256,7 +320,7 @@ func (s *Store) Save() error {
 		// Writing now would replace the encrypted profiles with an empty list.
 		return ErrLocked
 	}
-	data, err := json.MarshalIndent(storeFile{Version: 1, Profiles: s.Profiles}, "", "  ")
+	data, err := json.MarshalIndent(storeFile{Version: 1, Profiles: s.Profiles, Folders: s.folders}, "", "  ")
 	if err != nil {
 		return err
 	}
@@ -304,6 +368,13 @@ func (s *Store) Put(p *Profile) error {
 	if p.ID == "" {
 		p.ID = NewID()
 	}
+	p.Folder = NormalizeFolder(p.Folder)
+	if p.Folder != "" {
+		if err := checkFolder(p.Folder); err != nil {
+			return err
+		}
+	}
+	s.addFolder(p.Folder)
 	replaced := false
 	for i, old := range s.Profiles {
 		if old.ID == p.ID {

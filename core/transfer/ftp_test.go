@@ -15,8 +15,8 @@ import (
 
 	ftpserver "github.com/fclairamb/ftpserverlib"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/remote"
-	"github.com/alptekinsunnetci/macSFTPClient/core/testutil"
+	"github.com/alptekinsunnetci/Portolan/core/remote"
+	"github.com/alptekinsunnetci/Portolan/core/testutil"
 )
 
 func TestFTPRoundTrip(t *testing.T) {

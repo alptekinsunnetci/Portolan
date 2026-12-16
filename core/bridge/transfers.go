@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/humanize"
-	"github.com/alptekinsunnetci/macSFTPClient/core/transfer"
+	"github.com/alptekinsunnetci/Portolan/core/humanize"
+	"github.com/alptekinsunnetci/Portolan/core/transfer"
 )
 
 // transferInterval is the shortest time between two "transfers" events.

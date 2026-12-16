@@ -16,10 +16,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/humanize"
-	"github.com/alptekinsunnetci/macSFTPClient/core/i18n"
-	"github.com/alptekinsunnetci/macSFTPClient/core/remote"
-	"github.com/alptekinsunnetci/macSFTPClient/core/transfer"
+	"github.com/alptekinsunnetci/Portolan/core/humanize"
+	"github.com/alptekinsunnetci/Portolan/core/i18n"
+	"github.com/alptekinsunnetci/Portolan/core/remote"
+	"github.com/alptekinsunnetci/Portolan/core/transfer"
 )
 
 // Rule mirrors a local folder to a remote folder, one way (local → remote).

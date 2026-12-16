@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/i18n"
+	"github.com/alptekinsunnetci/Portolan/core/i18n"
 )
 
 func Size(n int64) string {

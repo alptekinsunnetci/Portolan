@@ -12,10 +12,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/humanize"
-	"github.com/alptekinsunnetci/macSFTPClient/core/i18n"
-	"github.com/alptekinsunnetci/macSFTPClient/core/remote"
-	"github.com/alptekinsunnetci/macSFTPClient/core/textenc"
+	"github.com/alptekinsunnetci/Portolan/core/humanize"
+	"github.com/alptekinsunnetci/Portolan/core/i18n"
+	"github.com/alptekinsunnetci/Portolan/core/remote"
+	"github.com/alptekinsunnetci/Portolan/core/textenc"
 )
 
 // maxEditSize is the largest file the editor opens.

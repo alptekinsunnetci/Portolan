@@ -9,8 +9,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/appinfo"
-	"github.com/alptekinsunnetci/macSFTPClient/core/i18n"
+	"github.com/alptekinsunnetci/Portolan/core/i18n"
 	"golang.org/x/crypto/argon2"
 )
 
@@ -49,10 +48,15 @@ func (d *sealedData) params() kdfParams {
 	return kdfParams{Time: d.Time, Memory: d.Memory, Threads: d.Threads}
 }
 
+// sealedAADPrefix starts the additional data of every sealed store. It is
+// part of the file format: it keeps the app's former name (macSFTPClient)
+// and must never change, or existing encrypted files no longer open.
+const sealedAADPrefix = "macSFTPClient/sessions/v2"
+
 // aad binds the KDF settings to the ciphertext: editing them in the file
 // makes decryption fail instead of weakening the key.
 func (d *sealedData) aad() []byte {
-	return fmt.Appendf(nil, "%s/sessions/v2 %s t=%d m=%d p=%d", appinfo.Name, d.KDF, d.Time, d.Memory, d.Threads)
+	return fmt.Appendf(nil, "%s %s t=%d m=%d p=%d", sealedAADPrefix, d.KDF, d.Time, d.Memory, d.Threads)
 }
 
 func deriveKey(password string, salt []byte, p kdfParams) []byte {

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 <Alptekin Sünnetci - https://alptekin.sunnetci.net>
 
-// Command demoserver runs a small SFTP server for trying macSFTPClient
+// Command demoserver runs a small SFTP server for trying Portolan
 // without a real server, and for the README screenshots. It serves a folder
 // as "/" (nothing outside it is reachable) and can fill it, and a local
 // folder, with a sample website. For the terminal it runs a simulated shell
@@ -36,11 +36,11 @@ import (
 	"github.com/spf13/afero"
 	"golang.org/x/crypto/ssh"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/testutil"
+	"github.com/alptekinsunnetci/Portolan/core/testutil"
 )
 
 // banner is what the simulated shell prints when it starts.
-const banner = "Welcome to the macSFTPClient demo server.\n" +
+const banner = "Welcome to the Portolan demo server.\n" +
 	"This is a simulated shell: type help to see its commands.\n\n"
 
 func main() {
@@ -77,7 +77,7 @@ func main() {
 // HostKey returns the fixed ed25519 host key of the demo server.
 func HostKey() ssh.Signer {
 	seed := make([]byte, ed25519.SeedSize)
-	copy(seed, "macSFTPClient demo server key")
+	copy(seed, "Portolan demo server key")
 	signer, err := ssh.NewSignerFromKey(ed25519.NewKeyFromSeed(seed))
 	if err != nil {
 		panic(err)
@@ -95,7 +95,7 @@ func Serve(ln net.Listener, root, user, password string, signer ssh.Signer) erro
 			}
 			return nil, errors.New("access denied")
 		},
-		ServerVersion: "SSH-2.0-macSFTPClient_demo",
+		ServerVersion: "SSH-2.0-Portolan_demo",
 	}
 	cfg.AddHostKey(signer)
 	fs := afero.NewBasePathFs(afero.NewOsFs(), root)

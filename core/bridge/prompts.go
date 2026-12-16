@@ -8,8 +8,8 @@ import (
 	"encoding/hex"
 	"strings"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/humanize"
-	"github.com/alptekinsunnetci/macSFTPClient/core/remote"
+	"github.com/alptekinsunnetci/Portolan/core/humanize"
+	"github.com/alptekinsunnetci/Portolan/core/remote"
 )
 
 // pendingPrompt waits for prompt.answer.

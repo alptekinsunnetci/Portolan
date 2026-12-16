@@ -10,7 +10,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APP_BIN="$ROOT/build/macSFTPClient.app/Contents/MacOS/macSFTPClient"
+APP_BIN="$ROOT/build/Portolan.app/Contents/MacOS/Portolan"
 
 case "${1:-}" in
 -h | --help)

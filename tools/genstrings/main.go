@@ -30,7 +30,7 @@ import (
 	"strings"
 )
 
-const modulePath = "github.com/alptekinsunnetci/macSFTPClient"
+const modulePath = "github.com/alptekinsunnetci/Portolan"
 
 const usage = `usage: go run ./tools/genstrings [command] [flags]
 

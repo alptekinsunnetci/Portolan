@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/appinfo"
+	"github.com/alptekinsunnetci/Portolan/core/appinfo"
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/knownhosts"
 )

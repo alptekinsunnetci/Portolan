@@ -10,7 +10,7 @@ import (
 
 	ftpserver "github.com/fclairamb/ftpserverlib"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/testutil"
+	"github.com/alptekinsunnetci/Portolan/core/testutil"
 )
 
 func TestFTPSession(t *testing.T) {
@@ -87,7 +87,7 @@ func TestFTPSCertificatePrompt(t *testing.T) {
 	}
 	ev := tc.waitEvent(from, "certificate prompt", func(ev Event) bool { return ev.Type == EventPrompt })
 	if pr := ev.Prompt; pr.Kind != PromptCert || pr.Dangerous || pr.Title != "Doğrulanamayan sertifika" ||
-		!strings.Contains(pr.Message, "macOS tarafından doğrulanamadı") || !strings.Contains(pr.Message, "macSFTPClient test") {
+		!strings.Contains(pr.Message, "macOS tarafından doğrulanamadı") || !strings.Contains(pr.Message, "Portolan test") {
 		t.Fatalf("cert prompt %+v", pr)
 	}
 	var doc EditorDoc

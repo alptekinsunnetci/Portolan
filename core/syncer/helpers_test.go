@@ -6,8 +6,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/remote"
-	"github.com/alptekinsunnetci/macSFTPClient/core/testutil"
+	"github.com/alptekinsunnetci/Portolan/core/remote"
+	"github.com/alptekinsunnetci/Portolan/core/testutil"
 	"golang.org/x/crypto/ssh"
 )
 

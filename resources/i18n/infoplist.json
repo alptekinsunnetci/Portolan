@@ -1,42 +1,42 @@
 {
   "az": {
-    "CFBundleDisplayName": "macSFTPClient",
-    "NSDesktopFolderUsageDescription": "macSFTPClient seçdiyiniz faylları yükləmək, endirmək və sinxronlaşdırmaq üçün İş masası qovluğunuza giriş tələb edir.",
-    "NSDocumentsFolderUsageDescription": "macSFTPClient seçdiyiniz faylları yükləmək, endirmək və sinxronlaşdırmaq üçün Sənədlər qovluğunuza giriş tələb edir.",
-    "NSDownloadsFolderUsageDescription": "macSFTPClient seçdiyiniz faylları yükləmək, endirmək və sinxronlaşdırmaq üçün Endirmələr qovluğunuza giriş tələb edir.",
-    "NSNetworkVolumesUsageDescription": "macSFTPClient seçdiyiniz faylları yükləmək, endirmək və sinxronlaşdırmaq üçün şəbəkə disklərinə giriş tələb edir.",
-    "NSRemovableVolumesUsageDescription": "macSFTPClient seçdiyiniz faylları yükləmək, endirmək və sinxronlaşdırmaq üçün çıxarıla bilən disklərə giriş tələb edir."
+    "CFBundleDisplayName": "Portolan",
+    "NSDesktopFolderUsageDescription": "Portolan seçdiyiniz faylları yükləmək, endirmək və sinxronlaşdırmaq üçün İş masası qovluğunuza giriş tələb edir.",
+    "NSDocumentsFolderUsageDescription": "Portolan seçdiyiniz faylları yükləmək, endirmək və sinxronlaşdırmaq üçün Sənədlər qovluğunuza giriş tələb edir.",
+    "NSDownloadsFolderUsageDescription": "Portolan seçdiyiniz faylları yükləmək, endirmək və sinxronlaşdırmaq üçün Endirmələr qovluğunuza giriş tələb edir.",
+    "NSNetworkVolumesUsageDescription": "Portolan seçdiyiniz faylları yükləmək, endirmək və sinxronlaşdırmaq üçün şəbəkə disklərinə giriş tələb edir.",
+    "NSRemovableVolumesUsageDescription": "Portolan seçdiyiniz faylları yükləmək, endirmək və sinxronlaşdırmaq üçün çıxarıla bilən disklərə giriş tələb edir."
   },
   "de": {
-    "CFBundleDisplayName": "macSFTPClient",
-    "NSDesktopFolderUsageDescription": "macSFTPClient benötigt Zugriff auf Ihren Ordner „Schreibtisch“, um die von Ihnen ausgewählten Dateien hochzuladen, herunterzuladen und zu synchronisieren.",
-    "NSDocumentsFolderUsageDescription": "macSFTPClient benötigt Zugriff auf Ihren Ordner „Dokumente“, um die von Ihnen ausgewählten Dateien hochzuladen, herunterzuladen und zu synchronisieren.",
-    "NSDownloadsFolderUsageDescription": "macSFTPClient benötigt Zugriff auf Ihren Ordner „Downloads“, um die von Ihnen ausgewählten Dateien hochzuladen, herunterzuladen und zu synchronisieren.",
-    "NSNetworkVolumesUsageDescription": "macSFTPClient benötigt Zugriff auf Netzwerkvolumes, um die von Ihnen ausgewählten Dateien hochzuladen, herunterzuladen und zu synchronisieren.",
-    "NSRemovableVolumesUsageDescription": "macSFTPClient benötigt Zugriff auf Wechselmedien, um die von Ihnen ausgewählten Dateien hochzuladen, herunterzuladen und zu synchronisieren."
+    "CFBundleDisplayName": "Portolan",
+    "NSDesktopFolderUsageDescription": "Portolan benötigt Zugriff auf Ihren Ordner „Schreibtisch“, um die von Ihnen ausgewählten Dateien hochzuladen, herunterzuladen und zu synchronisieren.",
+    "NSDocumentsFolderUsageDescription": "Portolan benötigt Zugriff auf Ihren Ordner „Dokumente“, um die von Ihnen ausgewählten Dateien hochzuladen, herunterzuladen und zu synchronisieren.",
+    "NSDownloadsFolderUsageDescription": "Portolan benötigt Zugriff auf Ihren Ordner „Downloads“, um die von Ihnen ausgewählten Dateien hochzuladen, herunterzuladen und zu synchronisieren.",
+    "NSNetworkVolumesUsageDescription": "Portolan benötigt Zugriff auf Netzwerkvolumes, um die von Ihnen ausgewählten Dateien hochzuladen, herunterzuladen und zu synchronisieren.",
+    "NSRemovableVolumesUsageDescription": "Portolan benötigt Zugriff auf Wechselmedien, um die von Ihnen ausgewählten Dateien hochzuladen, herunterzuladen und zu synchronisieren."
   },
   "en": {
-    "CFBundleDisplayName": "macSFTPClient",
-    "NSDesktopFolderUsageDescription": "macSFTPClient needs access to your Desktop folder to upload, download and sync the files you choose.",
-    "NSDocumentsFolderUsageDescription": "macSFTPClient needs access to your Documents folder to upload, download and sync the files you choose.",
-    "NSDownloadsFolderUsageDescription": "macSFTPClient needs access to your Downloads folder to upload, download and sync the files you choose.",
-    "NSNetworkVolumesUsageDescription": "macSFTPClient needs access to network volumes to upload, download and sync the files you choose.",
-    "NSRemovableVolumesUsageDescription": "macSFTPClient needs access to removable volumes to upload, download and sync the files you choose."
+    "CFBundleDisplayName": "Portolan",
+    "NSDesktopFolderUsageDescription": "Portolan needs access to your Desktop folder to upload, download and sync the files you choose.",
+    "NSDocumentsFolderUsageDescription": "Portolan needs access to your Documents folder to upload, download and sync the files you choose.",
+    "NSDownloadsFolderUsageDescription": "Portolan needs access to your Downloads folder to upload, download and sync the files you choose.",
+    "NSNetworkVolumesUsageDescription": "Portolan needs access to network volumes to upload, download and sync the files you choose.",
+    "NSRemovableVolumesUsageDescription": "Portolan needs access to removable volumes to upload, download and sync the files you choose."
   },
   "ru": {
-    "CFBundleDisplayName": "macSFTPClient",
-    "NSDesktopFolderUsageDescription": "Приложению macSFTPClient нужен доступ к папке «Рабочий стол», чтобы отправлять, скачивать и синхронизировать выбранные вами файлы.",
-    "NSDocumentsFolderUsageDescription": "Приложению macSFTPClient нужен доступ к папке «Документы», чтобы отправлять, скачивать и синхронизировать выбранные вами файлы.",
-    "NSDownloadsFolderUsageDescription": "Приложению macSFTPClient нужен доступ к папке «Загрузки», чтобы отправлять, скачивать и синхронизировать выбранные вами файлы.",
-    "NSNetworkVolumesUsageDescription": "Приложению macSFTPClient нужен доступ к сетевым томам, чтобы отправлять, скачивать и синхронизировать выбранные вами файлы.",
-    "NSRemovableVolumesUsageDescription": "Приложению macSFTPClient нужен доступ к съемным носителям, чтобы отправлять, скачивать и синхронизировать выбранные вами файлы."
+    "CFBundleDisplayName": "Portolan",
+    "NSDesktopFolderUsageDescription": "Приложению Portolan нужен доступ к папке «Рабочий стол», чтобы отправлять, скачивать и синхронизировать выбранные вами файлы.",
+    "NSDocumentsFolderUsageDescription": "Приложению Portolan нужен доступ к папке «Документы», чтобы отправлять, скачивать и синхронизировать выбранные вами файлы.",
+    "NSDownloadsFolderUsageDescription": "Приложению Portolan нужен доступ к папке «Загрузки», чтобы отправлять, скачивать и синхронизировать выбранные вами файлы.",
+    "NSNetworkVolumesUsageDescription": "Приложению Portolan нужен доступ к сетевым томам, чтобы отправлять, скачивать и синхронизировать выбранные вами файлы.",
+    "NSRemovableVolumesUsageDescription": "Приложению Portolan нужен доступ к съемным носителям, чтобы отправлять, скачивать и синхронизировать выбранные вами файлы."
   },
   "tr": {
-    "CFBundleDisplayName": "macSFTPClient",
-    "NSDesktopFolderUsageDescription": "macSFTPClient'ın seçtiğiniz dosyaları yükleyebilmesi, indirebilmesi ve eşitleyebilmesi için Masaüstü klasörünüze erişmesi gerekiyor.",
-    "NSDocumentsFolderUsageDescription": "macSFTPClient'ın seçtiğiniz dosyaları yükleyebilmesi, indirebilmesi ve eşitleyebilmesi için Belgeler klasörünüze erişmesi gerekiyor.",
-    "NSDownloadsFolderUsageDescription": "macSFTPClient'ın seçtiğiniz dosyaları yükleyebilmesi, indirebilmesi ve eşitleyebilmesi için İndirilenler klasörünüze erişmesi gerekiyor.",
-    "NSNetworkVolumesUsageDescription": "macSFTPClient'ın seçtiğiniz dosyaları yükleyebilmesi, indirebilmesi ve eşitleyebilmesi için ağ birimlerine erişmesi gerekiyor.",
-    "NSRemovableVolumesUsageDescription": "macSFTPClient'ın seçtiğiniz dosyaları yükleyebilmesi, indirebilmesi ve eşitleyebilmesi için çıkarılabilir birimlere erişmesi gerekiyor."
+    "CFBundleDisplayName": "Portolan",
+    "NSDesktopFolderUsageDescription": "Portolan'ın seçtiğiniz dosyaları yükleyebilmesi, indirebilmesi ve eşitleyebilmesi için Masaüstü klasörünüze erişmesi gerekiyor.",
+    "NSDocumentsFolderUsageDescription": "Portolan'ın seçtiğiniz dosyaları yükleyebilmesi, indirebilmesi ve eşitleyebilmesi için Belgeler klasörünüze erişmesi gerekiyor.",
+    "NSDownloadsFolderUsageDescription": "Portolan'ın seçtiğiniz dosyaları yükleyebilmesi, indirebilmesi ve eşitleyebilmesi için İndirilenler klasörünüze erişmesi gerekiyor.",
+    "NSNetworkVolumesUsageDescription": "Portolan'ın seçtiğiniz dosyaları yükleyebilmesi, indirebilmesi ve eşitleyebilmesi için ağ birimlerine erişmesi gerekiyor.",
+    "NSRemovableVolumesUsageDescription": "Portolan'ın seçtiğiniz dosyaları yükleyebilmesi, indirebilmesi ve eşitleyebilmesi için çıkarılabilir birimlere erişmesi gerekiyor."
   }
 }

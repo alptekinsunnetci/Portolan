@@ -19,7 +19,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/i18n"
+	"github.com/alptekinsunnetci/Portolan/core/i18n"
 	"github.com/jlaffaye/ftp"
 )
 
@@ -147,7 +147,10 @@ func dialFTP(ctx context.Context, cfg Config, opts DialOptions) (*ftpFS, error) 
 		f.mode = ftpImplicit
 	}
 	if f.mode != ftpPlain {
-		f.tlsCfg = newFTPTLSConfig(cfg, f, opts.CertDecider)
+		f.tlsCfg = newTrustTLSConfig(cfg, &f.prompting, opts.CertDecider)
+		// Many servers require data connections to resume the control
+		// connection's TLS session.
+		f.tlsCfg.ClientSessionCache = tls.NewLRUClientSessionCache(64)
 	}
 
 	c, err := f.dialConn(ctx)
@@ -746,7 +749,12 @@ type CertDecider func(info CertInfo) bool
 
 var ErrCertRejected = i18n.E("sunucu sertifikası reddedildi")
 
-func newFTPTLSConfig(cfg Config, f *ftpFS, decide CertDecider) *tls.Config {
+// newTrustTLSConfig verifies the server certificate against the system's
+// trusted roots and, when they do not vouch for it, against the certificates
+// the user chose to trust (known_certs), asking decide about a new or changed
+// one. prompting counts open questions, so that callers can stop their
+// timeouts meanwhile. FTPS and RDP use it.
+func newTrustTLSConfig(cfg Config, prompting *atomic.Int32, decide CertDecider) *tls.Config {
 	addr := cfg.Addr()
 	host := cfg.Host
 	var mu sync.Mutex
@@ -756,9 +764,6 @@ func newFTPTLSConfig(cfg Config, f *ftpFS, decide CertDecider) *tls.Config {
 		// Verified in VerifyConnection: system roots first, then the
 		// certificates the user chose to trust (trust on first use).
 		InsecureSkipVerify: true,
-		// Many servers require data connections to resume the control
-		// connection's TLS session.
-		ClientSessionCache: tls.NewLRUClientSessionCache(64),
 		MinVersion:         tls.VersionTLS12,
 	}
 	tc.VerifyConnection = func(cs tls.ConnectionState) error {
@@ -799,9 +804,9 @@ func newFTPTLSConfig(cfg Config, f *ftpFS, decide CertDecider) *tls.Config {
 		if decide == nil {
 			return ErrCertRejected
 		}
-		f.prompting.Add(1)
+		prompting.Add(1)
 		ok := decide(info)
-		f.prompting.Add(-1)
+		prompting.Add(-1)
 		if !ok {
 			return ErrCertRejected
 		}

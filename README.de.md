@@ -1,8 +1,10 @@
-# macSFTPClient
+# Portolan
 
 [English](README.md) · [Türkçe](README.tr.md) · **Deutsch** · [Русский](README.ru.md) · [Azərbaycanca](README.az.md)
 
-Ein nativer macOS-Client für **SFTP, FTP und FTPS**, mit **SSH-Terminal**. Er hält mehrere Server gleichzeitig geöffnet, jeden mit eigener Übertragungswarteschlange. Außerdem bietet er einen integrierten Editor für Textdateien auf dem Server und eine automatische Ordnersynchronisierung.
+Ein nativer macOS-Client für **SFTP, FTP und FTPS**, mit **SSH-Terminal** und **Remotedesktop (RDP)**. Er hält mehrere Server gleichzeitig geöffnet, jeden mit eigener Übertragungswarteschlange. Außerdem bietet er einen integrierten Editor für Textdateien auf dem Server, eine automatische Ordnersynchronisierung und Ordner, die gespeicherte Verbindungen übersichtlich halten.
+
+Der Name kommt von den Portolankarten, mit denen Seefahrer im Mittelalter ihren Weg von Hafen zu Hafen fanden. Früher hieß die App macSFTPClient; siehe [Umstieg von macSFTPClient](#umstieg-von-macsftpclient).
 
 ![Hauptfenster](docs/images/main-de.png)
 
@@ -21,6 +23,7 @@ Die Windows-Ausgabe ist [netio.winSftpClient](https://github.com/alptekinsunnetc
   | FTPS, explizit (AUTH TLS) | 21 | Beginnt unverschlüsselt und wechselt dann zu TLS. |
   | FTPS, implizit | 990 | TLS von Anfang an. |
   | SSH (Terminal) | 22 | Nur ein Terminal, keine Dateiübertragung. Kennwort oder privater OpenSSH-Schlüssel. |
+  | Remotedesktop (RDP) | 3389 | Ein Windows-Desktop im Sitzungsfenster. TLS und Authentifizierung auf Netzwerkebene (NLA); Text der Zwischenablage in beide Richtungen. |
 
 - **Mehrere Sitzungen gleichzeitig.** Jede Verbindung ist eine Sitzung in der Seitenleiste, mit eigener Übertragungswarteschlange, eigenen Synchronisierungsregeln und eigenem Protokoll. Derselbe Server kann mehrmals geöffnet sein.
 - **Dateimanager mit zwei Bereichen.** Links ist dieser Mac, rechts der Server. Sie können umbenennen, löschen, Ordner erstellen, Pfade kopieren und lokale Elemente im Finder zeigen. Unter SFTP ist außerdem `chmod` möglich. Lokale Elemente, die Sie löschen, kommen in den Papierkorb.
@@ -29,6 +32,8 @@ Die Windows-Ausgabe ist [netio.winSftpClient](https://github.com/alptekinsunnetc
 - **Remote-Editor.** Jede Textdatei auf dem Server bearbeiten und zurückspeichern: `.php`, `.asp`, `.aspx`, `.py`, `.go`, `.txt`, `.json`, `.xml`, `.conf` und andere. Codierung und Zeilenenden bleiben erhalten. Siehe [Remote-Editor](#remote-editor).
 - **Automatische Ordnersynchronisierung.** Änderungen in einem Ordner auf diesem Mac werden an einen Ordner auf dem Server gesendet. Siehe [Automatische Ordnersynchronisierung](#automatische-ordnersynchronisierung).
 - **SSH-Terminal.** Ein integriertes Terminal: Öffnen Sie eine SSH-Verbindung, die nur ein Terminal ist, oder öffnen Sie in einer SFTP-Verbindung Terminals über die Schaltfläche **Terminal**, die deren Anmeldung mitbenutzt. Siehe [SSH-Terminal](#ssh-terminal).
+- **Remotedesktop.** Verbinden Sie sich per RDP mit Windows-Computern und -Servern. Der Desktop passt sich dem Fenster an, ⌘ wirkt wie Strg, und auf einer Seite kopierter Text lässt sich auf der anderen einsetzen. Siehe [Remotedesktop](#remotedesktop).
+- **Ordner für gespeicherte Verbindungen.** Ordnen Sie gespeicherte Verbindungen nach Kunde oder Projekt in Ordner und Unterordner ein, und verschieben Sie sie per Drag & Drop. Siehe [Ordner](#ordner).
 - **Automatische Wiederverbindung.** Bricht eine Verbindung ab, versucht die App es nach 2 s erneut und verdoppelt die Wartezeit jedes Mal, bis höchstens 1 min. Nach einem falschen Kennwort oder einem abgelehnten Schlüssel gibt es keinen neuen Versuch.
 - **Serverüberprüfung.** SSH-Hostschlüssel und nicht vertrauenswürdige FTPS-Zertifikate werden bei der ersten Verwendung bestätigt. Ändern sie sich später, erscheint eine Warnung, und standardmäßig ist „Ablehnen“ ausgewählt.
 - **Kennwörter im Schlüsselbund.** Gespeicherte Kennwörter und Passphrasen liegen im macOS-Schlüsselbund, nie in den Dateien der App. Ein optionales Hauptkennwort verschlüsselt die gesamte Verbindungsliste. Siehe [Sicherheit](#sicherheit).
@@ -53,28 +58,39 @@ Hauptfenster in anderen Sprachen: [English](docs/images/main-en.png) · [Türkç
 ### Mit Homebrew
 
 ```bash
-brew install --cask alptekinsunnetci/tap/macsftpclient
+brew install --cask alptekinsunnetci/tap/portolan
 ```
 
 Homebrew prüft den Download anhand seiner SHA-256-Prüfsumme, und der Cask entfernt das Quarantäne-Attribut. Deshalb startet die App ohne die unten beschriebene Gatekeeper-Warnung. Später:
 
 ```bash
-brew upgrade --cask macsftpclient            # aktualisieren
-brew uninstall --cask macsftpclient          # entfernen, Einstellungen bleiben
-brew uninstall --zap --cask macsftpclient    # auch Verbindungen und Einstellungen löschen
+brew upgrade --cask portolan                 # aktualisieren
+brew uninstall --cask portolan               # entfernen, Einstellungen bleiben
+brew uninstall --zap --cask portolan         # auch Verbindungen und Einstellungen löschen
 ```
 
 Gespeicherte Kennwörter bleiben nach dem Entfernen der App im Schlüsselbund. Löschen Sie sie vorher mit *Einstellungen > Sicherheit > Gespeicherte Kennwörter aus dem Schlüsselbund löschen…*.
 
 ### Aus dem Disk-Image (dmg)
 
-1. Laden Sie `macSFTPClient-<Version>.dmg` unter [Releases](https://github.com/alptekinsunnetci/macSFTPClient/releases/latest) herunter, öffnen Sie die Datei, und ziehen Sie **macSFTPClient** in den Ordner **Programme**.
+1. Laden Sie `Portolan-<Version>.dmg` unter [Releases](https://github.com/alptekinsunnetci/Portolan/releases/latest) herunter, öffnen Sie die Datei, und ziehen Sie **Portolan** in den Ordner **Programme**.
 2. Die App ist weder mit einer Apple Developer ID signiert noch notarisiert. Deshalb verweigert macOS den ersten Start einer heruntergeladenen Kopie mit dem Hinweis, dass die App nicht überprüft werden kann. Schließen Sie den Hinweis, ohne die App in den Papierkorb zu legen, und dann:
-   - öffnen Sie **Systemeinstellungen > Datenschutz & Sicherheit**, scrollen Sie nach unten zur Meldung über macSFTPClient, klicken Sie auf **Dennoch öffnen**, und bestätigen Sie mit Ihrem Kennwort; oder
+   - öffnen Sie **Systemeinstellungen > Datenschutz & Sicherheit**, scrollen Sie nach unten zur Meldung über Portolan, klicken Sie auf **Dennoch öffnen**, und bestätigen Sie mit Ihrem Kennwort; oder
    - nur unter macOS 13 und 14: Klicken Sie im Finder bei gedrückter Ctrl-Taste auf die App, wählen Sie **Öffnen** und dann noch einmal **Öffnen**; oder
-   - im Terminal: `xattr -dr com.apple.quarantine /Applications/macSFTPClient.app`
+   - im Terminal: `xattr -dr com.apple.quarantine /Applications/Portolan.app`
 
    Das ist nur einmal nötig. Eine Kopie, die Sie selbst [kompilieren](#kompilieren), startet ohne diesen Schritt.
+
+### Umstieg von macSFTPClient
+
+Portolan ist der neue Name von macSFTPClient. Beim ersten Start übernimmt die App, was die alte hinterlassen hat: Verbindungen und Einstellungen (der Ordner `~/Library/Application Support/macSFTPClient` wird nach `…/Portolan` verschoben), die Voreinstellungen und die im Schlüsselbund gespeicherten Kennwörter. Jedes Kennwort wird übernommen, wenn es zum ersten Mal gebraucht wird; macOS fragt dabei eventuell einmal, ob Portolan es verwenden darf. Eine verschlüsselte Verbindungsliste öffnet sich mit demselben Hauptkennwort. Löschen Sie danach die alte macSFTPClient.app: Nach dem Umzug würde sie mit einer leeren Liste starten.
+
+Mit Homebrew entfernen Sie den alten Cask ohne `--zap`, damit die Einstellungen bleiben, und installieren dann den neuen:
+
+```bash
+brew uninstall --cask macsftpclient
+brew install --cask alptekinsunnetci/tap/portolan
+```
 
 ## Erste Schritte
 
@@ -89,6 +105,7 @@ Gespeicherte Kennwörter bleiben nach dem Entfernen der App im Schlüsselbund. L
 | ⌘R | Aktualisieren |
 | ⇧⌘. | Ausgeblendete Dateien auf diesem Mac anzeigen |
 | ⌘N | Neue Verbindung |
+| ⇧⌘N | Neuer Ordner für gespeicherte Verbindungen |
 | ⌘O | Ausgewählte gespeicherte Verbindung öffnen |
 | ⇧⌘W | Sitzung schließen |
 | ⌘T | Neues Terminal für die ausgewählte Sitzung |
@@ -135,14 +152,40 @@ Beim Start vergleicht eine Regel zuerst die beiden Ordner und sendet, was auf de
 - **Wenn die Shell endet**, nennt das Terminal den Grund: `exit`, den Exit-Code oder eine getrennte Verbindung. Die Return-Taste (oder **Shell neu starten**) öffnet eine neue Shell. Nach einem Verbindungsabbruch startet das Terminal einer SSH-Verbindung eine neue Shell, sobald die Sitzung wieder verbunden ist; das Terminalfenster einer SFTP-Verbindung bietet **Erneut verbinden** an.
 - **Schließen.** Wird ein Terminalfenster oder -tab geschlossen, endet seine Shell. Wird die Sitzung geschlossen, schließen sich nach einer Rückfrage auch ihre Terminals.
 
+## Remotedesktop
+
+1. Klicken Sie auf **Neue Verbindung…**, wählen Sie **RDP — Windows-Remotedesktop**, und geben Sie Namen oder Adresse des Computers, Benutzer und Kennwort ein. Für ein Domänenkonto schreiben Sie den Benutzer als `DOMÄNE\benutzer`.
+2. Optionale Einstellungen:
+   - **Bildschirmauflösung**: *Fenstergröße* (die Größe des Fensters beim Verbinden; Standard) oder eine feste Größe wie 1920 × 1080.
+   - **Tastaturlayout (Windows)**: standardmäßig dasselbe wie die aktuelle Eingabequelle des Mac. Tasten werden nach ihrer Position gesendet, und Windows macht daraus Zeichen; das Layout in Windows sollte deshalb zu dem passen, mit dem Sie tippen.
+   - **Schnelle Grafik**: 16-Bit-Farbe und klassische Bitmaps für langsame Verbindungen. Ohne diese Option kommt das Bild in voller Farbe über die RDP-8-Grafikpipeline (RemoteFX).
+3. Beim ersten Mal wird das Zertifikat des Computers wie bei FTPS zur Bestätigung angezeigt; Windows-Computer haben meist ein selbstsigniertes.
+
+In der Sitzung:
+
+- Der Desktop wird an das Fenster angepasst. Wenn Sie die Fenstergröße geändert haben, verbindet **An Fenster anpassen** neu mit der neuen Größe; Windows behält Ihre Sitzung und die offenen Programme.
+- ⌘ wirkt wie Strg: ⌘C, ⌘V, ⌘X, ⌘A, ⌘Z, ⌘S usw. tun, was Strg in Windows tut. ⌘ allein öffnet das Startmenü. ⌘Q, ⌘H und ⌘, bleiben beim Mac. Die Leiste über dem Desktop hat die Schaltflächen **Startmenü** und **Ctrl+Alt+Del**.
+- Auf dem Mac kopierter Text lässt sich in Windows einsetzen und umgekehrt.
+- Bricht die Verbindung ab, verbindet die App wie bei den anderen Protokollen neu. Hat Windows die Sitzung beendet (abgemeldet, ein anderer Benutzer hat sich angemeldet, Leerlaufzeit überschritten), wird der Grund angezeigt und nicht neu verbunden.
+
+## Ordner
+
+Gespeicherte Verbindungen lassen sich in Ordner einordnen, Ordner in Unterordner: nach Kunde, Projekt oder Umgebung.
+
+- Neuer Ordner: ⇧⌘N, die Ordner-Schaltfläche neben *Gespeicherte Verbindungen* in der Seitenleiste oder *Neuer Ordner…* in den Verbindungseinstellungen.
+- Ziehen Sie Verbindungen und Ordner auf einen Ordner, um sie dorthin zu verschieben, oder auf *Gespeicherte Verbindungen* für die oberste Ebene. Per Rechtsklick geht es auch mit **In Ordner verschieben**, auch für mehrere ausgewählte Verbindungen.
+- Per Rechtsklick auf einen Ordner können Sie ihn umbenennen, löschen oder darin einen Unterordner oder eine neue Verbindung anlegen. Das Löschen eines Ordners löscht keine Verbindung: Sein Inhalt rückt eine Ebene nach oben.
+- Das Suchfeld findet Verbindungen in allen Ordnern. Zugeklappte Ordner bleiben beim nächsten Start zugeklappt.
+- Mit einem Hauptkennwort werden auch die Ordnernamen zusammen mit der übrigen Liste verschlüsselt.
+
 ## Sicherheit
 
-Die Einstellungen liegen in `~/Library/Application Support/macSFTPClient` (*Einstellungen > Allgemein*).
+Die Einstellungen liegen in `~/Library/Application Support/Portolan` (*Einstellungen > Allgemein*).
 
 | Was | Wie es geschützt ist |
 | --- | --- |
 | Der Ordner | Nur Ihr macOS-Benutzerkonto kann ihn öffnen (Modus `0700`; Dateien `0600`). |
-| Gespeicherte Kennwörter und Passphrasen | Im **macOS-Schlüsselbund** aufbewahrt (Dienst `net.sunnetci.macSFTPClient`), nie in den Dateien der App. Sie werden nur gespeichert, wenn Sie das Kontrollkästchen aktivieren; andernfalls werden Sie jedes Mal gefragt, und nichts wird gespeichert. |
+| Gespeicherte Kennwörter und Passphrasen | Im **macOS-Schlüsselbund** aufbewahrt (Dienst `net.sunnetci.Portolan`), nie in den Dateien der App. Sie werden nur gespeichert, wenn Sie das Kontrollkästchen aktivieren; andernfalls werden Sie jedes Mal gefragt, und nichts wird gespeichert. |
 | Verbindungsliste (`sessions.json`) mit Servern, Benutzern und Ordnern | Standardmäßig lesbares JSON. Mit einem **Hauptkennwort** (*Einstellungen > Sicherheit*) wird die gesamte Datei mit **AES-256-GCM** verschlüsselt; den Schlüssel leitet **Argon2id** aus dem Kennwort ab. Die App fragt bei jedem Start nach dem Kennwort. |
 | Vertrauenswürdige SSH-Schlüssel und FTPS-Zertifikate (`known_hosts`, `known_certs`) | Hostnamen werden **als Hash** gespeichert, wie es OpenSSH mit `HashKnownHosts` tut. |
 
@@ -155,7 +198,7 @@ Verbleibende Risiken: Schadsoftware, die unter Ihrem eigenen Benutzerkonto läuf
 Erfordert macOS 13 oder neuer, Xcode 16 oder neuer (oder dessen Command Line Tools: `xcode-select --install`) und Go 1.26 oder neuer. Der erste Build lädt das Paket SwiftTerm mit dem Swift Package Manager herunter.
 
 ```sh
-bash scripts/build.sh              # build/macSFTPClient.app und build/macSFTPClient-<Version>.dmg
+bash scripts/build.sh              # build/Portolan.app und build/Portolan-<Version>.dmg
 bash scripts/build.sh --universal  # Apple silicon + Intel
 bash scripts/run-dev.sh            # Debug-Build, aus dem Terminal gestartet, damit sein Protokoll sichtbar ist
 ```
@@ -167,6 +210,8 @@ Die Go-Tests starten echte SSH/SFTP- und FTP/FTPS-Server im selben Prozess. Sie 
 ```sh
 go test ./...
 ```
+
+Die Remotedesktop-Tests können sich auch mit einem echten Windows-Computer verbinden: Setzen Sie `RDP_LIVE_ADDR` (zum Beispiel `192.168.1.10:3389`), `RDP_LIVE_USER` und `RDP_LIVE_PASSWORD`. Ohne sie werden diese Tests übersprungen.
 
 Um die App ohne Server auszuprobieren, starten Sie den Demo-Server. Verbinden Sie sich dann mit `127.0.0.1`, Port `2222`, Benutzer `demo`, Kennwort `demo`:
 
@@ -180,15 +225,16 @@ Der Demo-Server beantwortet auch Terminals, mit einer kleinen simulierten Shell 
 
 ```text
 app/                       SwiftUI-App (Swift-Paket)
-  Sources/macSFTPClient/   Fenster und Ansichten, Terminal, Editor, Schlüsselbund, Client des Kerns
+  Sources/Portolan/        Fenster und Ansichten, Terminal, Remotedesktop-Ansicht, Editor, Schlüsselbund, Client des Kerns
   Sources/CCore/           C-Header des Go-Kerns
 core/bridge/               JSON-API zwischen App und Kern (api.go ist der Vertrag)
 core/cbridge/              C-Einstiegspunkte, kompiliert als libmsccore.a
-core/remote/               SFTP-/FTP-/FTPS-Dateisysteme, SSH-Shell, Prüfung von Hostschlüsseln und Zertifikaten
+core/remote/               SFTP-/FTP-/FTPS-Dateisysteme, SSH-Shell, RDP-Sitzung, Prüfung von Hostschlüsseln und Zertifikaten
+core/rdp/                  RDP-Clientprotokoll (TLS, NLA, Bitmaps, RemoteFX-Grafikpipeline, Zwischenablage)
 core/transfer/             Übertragungsaufträge und Warteschlange
 core/syncer/               automatische Ordnersynchronisierung
 core/textenc/              Codierungen und Zeilenenden für den Editor
-core/config/               gespeicherte Verbindungen und Hauptkennwort
+core/config/               gespeicherte Verbindungen, ihre Ordner und Hauptkennwort
 core/i18n/                 Übersetzungen der Meldungen des Kerns
 resources/                 Info.plist, App-Symbol, Übersetzungen der App (i18n/*.json)
 scripts/                   build.sh, run-dev.sh
@@ -211,18 +257,19 @@ Der türkische Text ist der Schlüssel der Meldung, wie bei gettext.
 - Unter FTP und FTPS können Berechtigungen weder geändert noch angezeigt werden.
 - FTP verwendet nur den passiven Modus. Datenverbindungen gehen an die Adresse, mit der Sie sich verbunden haben, nicht an die vom Server angekündigte; das vermeidet NAT-Probleme.
 - Die Synchronisierung erkennt Änderungen, indem sie den Ordner scannt. Bei sehr großen Ordnern kann es daher bis zu 30 Sekunden dauern, bis eine Änderung bemerkt wird.
+- Remotedesktop bietet keinen Ton, keine freigegebenen Laufwerke oder Drucker, keine mehreren Monitore und kein RD-Gateway, und der Mauszeiger übernimmt nicht die Form des Windows-Zeigers. NLA verwendet nur NTLM; Domänen, die NTLM abschalten, lehnen die Anmeldung ab. Server, die nur die alte RDP-Sicherheit ohne TLS anbieten, werden nicht unterstützt.
 - Die App ist nicht notarisiert und nicht im Mac App Store erhältlich; siehe [Installation](#installation).
 
 ## Lizenz
 
-macSFTPClient steht unter der [Apache License 2.0 mit der Commons Clause](LICENSE).
+Portolan steht unter der [Apache License 2.0 mit der Commons Clause](LICENSE).
 
 - Sie dürfen das Programm kostenlos nutzen, kopieren und ändern, auch innerhalb eines Unternehmens.
 - Das Recht zum Verkauf ist nicht enthalten. Wer die Software selbst oder ein kostenpflichtiges Produkt bzw. eine kostenpflichtige Dienstleistung verkaufen möchte, deren Wert ganz oder überwiegend auf ihr beruht (einschließlich bezahltem Hosting oder Support), benötigt eine gesonderte Genehmigung des Autors. Kontakt: <https://alptekin.sunnetci.net>
 
 Verbindlich ist der Lizenztext; diese Zusammenfassung dient nur der Orientierung. Vom Programm verwendete Bibliotheken Dritter unterliegen ihren eigenen Lizenzen.
 
-Ihre Lizenztexte liegen der App bei: `macSFTPClient.app/Contents/Resources/Acknowledgements.txt`.
+Ihre Lizenztexte liegen der App bei: `Portolan.app/Contents/Resources/Acknowledgements.txt`.
 
 ---
 

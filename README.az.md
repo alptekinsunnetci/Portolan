@@ -1,8 +1,10 @@
-# macSFTPClient
+# Portolan
 
 [English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · **Azərbaycanca**
 
-macOS üçün yerli (native) **SFTP, FTP və FTPS** klienti, **SSH terminalı** ilə. Bir neçə serveri eyni anda açıq saxlayır; hər birinin öz köçürmə növbəsi var. Bundan əlavə, uzaq mətn faylları üçün daxili redaktor və avtomatik qovluq sinxronlaşdırması da var.
+macOS üçün yerli (native) **SFTP, FTP və FTPS** klienti, **SSH terminalı** və **Uzaq Masaüstü (RDP)** ilə. Bir neçə serveri eyni anda açıq saxlayır; hər birinin öz köçürmə növbəsi var. Bundan əlavə, uzaq mətn faylları üçün daxili redaktor, avtomatik qovluq sinxronlaşdırması və saxlanmış bağlantıları səliqəli saxlamaq üçün qovluqlar da var.
+
+Adını orta əsr dənizçilərinin limandan limana yol tapmaq üçün istifadə etdiyi portolan xəritələrindən götürür. Proqramın əvvəlki adı macSFTPClient idi; bax: [macSFTPClient-dən keçid](#macsftpclient-dən-keçid).
 
 ![Əsas pəncərə](docs/images/main-az.png)
 
@@ -21,6 +23,7 @@ Windows versiyası: [netio.winSftpClient](https://github.com/alptekinsunnetci/wi
   | FTPS, aşkar (AUTH TLS) | 21 | Açıq mətnlə başlayır, sonra TLS-ə keçir. |
   | FTPS, qeyri-aşkar | 990 | Əvvəldən TLS. |
   | SSH (terminal) | 22 | Yalnız terminal; fayl köçürmə yoxdur. Parol və ya OpenSSH şəxsi açarı. |
+  | Uzaq Masaüstü (RDP) | 3389 | Seans pəncərəsində Windows masaüstü. TLS və şəbəkə səviyyəsində autentifikasiya (NLA); mübadilə buferindəki mətn hər iki istiqamətdə. |
 
 - **Eyni anda bir neçə seans.** Hər bağlantı yan paneldə bir seansdır və öz köçürmə növbəsi, sinxronlaşdırma qaydaları və jurnalı var. Eyni server bir neçə dəfə açıla bilər.
 - **İki panelli fayl meneceri.** Solda bu Mac, sağda server. Faylların adını dəyişə, onları silə, qovluq yarada, yolu kopyalaya və yerli elementləri Finder-də göstərə bilərsiniz. SFTP-də `chmod` da mümkündür. Sildiyiniz yerli elementlər Zibil qutusuna (Trash) köçürülür.
@@ -29,6 +32,8 @@ Windows versiyası: [netio.winSftpClient](https://github.com/alptekinsunnetci/wi
 - **Uzaq fayl redaktoru.** Serverdəki istənilən mətn faylını redaktə edib geri yadda saxlayın: `.php`, `.asp`, `.aspx`, `.py`, `.go`, `.txt`, `.json`, `.xml`, `.conf` və başqaları. Kodlaşdırma və sətir sonları qorunur. Bax: [Uzaq fayl redaktoru](#uzaq-fayl-redaktoru).
 - **Avtomatik qovluq sinxronlaşdırması.** Bu Mac-dəki qovluqda edilən dəyişikliklər serverdəki qovluğa göndərilir. Bax: [Avtomatik qovluq sinxronlaşdırması](#avtomatik-qovluq-sinxronlaşdırması).
 - **SSH terminalı.** Daxili terminal: yalnız terminal olan SSH bağlantısı açın və ya SFTP bağlantısında **Terminal** düyməsi ilə, eyni girişdən istifadə edərək terminal açın. Bax: [SSH terminalı](#ssh-terminalı).
+- **Uzaq Masaüstü.** Windows kompüterlərinə və serverlərinə RDP ilə qoşulun. Masaüstü pəncərəyə sığır, ⌘ Ctrl kimi işləyir, bir tərəfdə kopyalanan mətn digər tərəfdə yapışdırıla bilər. Bax: [Uzaq Masaüstü](#uzaq-masaüstü).
+- **Saxlanmış bağlantılar üçün qovluqlar.** Saxlanmış bağlantıları müştəriyə və ya layihəyə görə qovluqlara və alt qovluqlara ayırın, sürükləyərək köçürün. Bax: [Qovluqlar](#qovluqlar).
 - **Avtomatik yenidən qoşulma.** Bağlantı qırılarsa, proqram 2 san. sonra yenidən cəhd edir; gözləmə müddəti hər dəfə iki qat artır, ən çoxu 1 dəq. olur. Yanlış paroldan və ya rədd edilmiş açardan sonra yenidən cəhd edilmir.
 - **Serverin yoxlanılması.** SSH server açarları və etibarlı olmayan FTPS sertifikatları ilk istifadədə təsdiq üçün göstərilir. Sonradan dəyişsələr, xəbərdarlıq görünür və standart seçim "Rədd et" olur.
 - **Parollar Açar zəncirində.** Saxlanmış parollar və açar parolları macOS Açar zəncirində (Keychain) saxlanılır, proqramın fayllarına heç vaxt yazılmır. İstəyə bağlı əsas parol bütün bağlantı siyahısını şifrələyir. Bax: [Təhlükəsizlik](#təhlükəsizlik).
@@ -53,28 +58,39 @@ Windows versiyası: [netio.winSftpClient](https://github.com/alptekinsunnetci/wi
 ### Homebrew ilə
 
 ```bash
-brew install --cask alptekinsunnetci/tap/macsftpclient
+brew install --cask alptekinsunnetci/tap/portolan
 ```
 
 Homebrew endirilən faylı SHA-256 yoxlama cəmi ilə yoxlayır, cask isə karantin işarəsini silir. Buna görə proqram aşağıda təsvir olunan Gatekeeper xəbərdarlığı olmadan açılır. Sonra:
 
 ```bash
-brew upgrade --cask macsftpclient            # yenilə
-brew uninstall --cask macsftpclient          # sil, parametrlər qalsın
-brew uninstall --zap --cask macsftpclient    # bağlantıları və parametrləri də sil
+brew upgrade --cask portolan                 # yenilə
+brew uninstall --cask portolan               # sil, parametrlər qalsın
+brew uninstall --zap --cask portolan         # bağlantıları və parametrləri də sil
 ```
 
 Proqram silindikdən sonra saxlanmış parollar Açar zəncirində qalır; əvvəlcə onları *Parametrlər > Təhlükəsizlik > Saxlanmış parolları Açar zəncirindən sil…* ilə silin.
 
 ### Disk təsvirindən (dmg)
 
-1. [Releases](https://github.com/alptekinsunnetci/macSFTPClient/releases/latest) səhifəsindən `macSFTPClient-<versiya>.dmg` faylını endirin, açın və **macSFTPClient** proqramını **Proqramlar** (Applications) qovluğuna sürükləyin.
+1. [Releases](https://github.com/alptekinsunnetci/Portolan/releases/latest) səhifəsindən `Portolan-<versiya>.dmg` faylını endirin, açın və **Portolan** proqramını **Proqramlar** (Applications) qovluğuna sürükləyin.
 2. Proqram Apple Developer ID ilə imzalanmayıb və notarizasiyadan (notarization) keçməyib, buna görə endirilmiş nüsxənin ilk açılışında macOS proqramı yoxlaya bilmədiyini bildirir və onu açmır. Xəbərdarlığı proqramı Zibil qutusuna köçürmədən bağlayın, sonra:
-   - **Sistem Parametrləri > Məxfilik və Təhlükəsizlik** (System Settings > Privacy & Security) bölməsini açın, aşağıda macSFTPClient haqqındakı mesaja qədər sürüşdürün, **Open Anyway** düyməsini basın və parolunuzla təsdiqləyin; və ya
+   - **Sistem Parametrləri > Məxfilik və Təhlükəsizlik** (System Settings > Privacy & Security) bölməsini açın, aşağıda Portolan haqqındakı mesaja qədər sürüşdürün, **Open Anyway** düyməsini basın və parolunuzla təsdiqləyin; və ya
    - yalnız macOS 13 və 14-də: Finder-də Control düyməsini basılı saxlayaraq proqrama klikləyin, **Open** seçin, sonra yenə **Open** seçin; və ya
-   - Terminal-da: `xattr -dr com.apple.quarantine /Applications/macSFTPClient.app`
+   - Terminal-da: `xattr -dr com.apple.quarantine /Applications/Portolan.app`
 
    Bu yalnız bir dəfə lazımdır. Özünüz [kompilyasiya etdiyiniz](#kompilyasiya) nüsxə bu addım olmadan açılır.
+
+### macSFTPClient-dən keçid
+
+Portolan macSFTPClient-in yeni adıdır. İlk açılışda köhnə proqramdan qalanları götürür: bağlantılar və parametrlər (`~/Library/Application Support/macSFTPClient` qovluğu `…/Portolan` olaraq köçürülür), proqramın seçimləri və Açar zəncirində saxlanmış parollar. Hər parol ilk dəfə lazım olanda köçürülür; macOS bir dəfə Portolan-ın ondan istifadə edib-etməyəcəyini soruşa bilər. Şifrələnmiş bağlantı siyahısı eyni əsas parolla açılır. Sonra köhnə macSFTPClient.app proqramını silin: köçürmədən sonra o, boş siyahı ilə açılardı.
+
+Homebrew istifadə edirsinizsə, parametrlər qalsın deyə köhnə cask-ı `--zap` olmadan silin, sonra yenisini quraşdırın:
+
+```bash
+brew uninstall --cask macsftpclient
+brew install --cask alptekinsunnetci/tap/portolan
+```
 
 ## İşə başlama
 
@@ -89,6 +105,7 @@ Proqram silindikdən sonra saxlanmış parollar Açar zəncirində qalır; əvv�
 | ⌘R | Yenilə |
 | ⇧⌘. | Bu Mac-dəki gizli faylları göstər |
 | ⌘N | Yeni bağlantı |
+| ⇧⌘N | Saxlanmış bağlantılar üçün yeni qovluq |
 | ⌘O | Seçilmiş saxlanmış bağlantını aç |
 | ⇧⌘W | Seansı bağla |
 | ⌘T | Seçilmiş seansda yeni terminal |
@@ -135,14 +152,40 @@ Qayda başlayanda əvvəlcə iki qovluğu müqayisə edir və serverdə çatış
 - **Qabıq başa çatanda** terminal səbəbini yazır: `exit`, çıxış kodu və ya kəsilən bağlantı. Return (və ya **Qabığı yenidən başlat**) yeni qabıq açır. Bağlantı kəsiləndə SSH bağlantısının terminalı seans yenidən qoşulanda yeni qabıq açır; SFTP bağlantısının terminal pəncərəsi **Yenidən qoşul** düyməsini göstərir.
 - **Bağlama.** Terminal pəncərəsini və ya vərəqini bağlamaq onun qabığını bitirir. Seans bağlananda, soruşduqdan sonra onun terminalları da bağlanır.
 
+## Uzaq Masaüstü
+
+1. **Yeni bağlantı…** düyməsinə klikləyin, **RDP — Windows Uzaq Masaüstü** seçin və kompüterin adını və ya ünvanını, istifadəçini və parolu daxil edin. Domen hesabı üçün istifadəçini `DOMEN\istifadəçi` şəklində yazın.
+2. İstəyə bağlı parametrlər:
+   - **Ekran ayırdetməsi**: *Pəncərə ölçüsü* (qoşularkən pəncərənin ölçüsü; standart) və ya 1920 × 1080 kimi sabit ölçü.
+   - **Klaviatura düzümü (Windows)**: standart olaraq Mac-də hazırda seçilmiş klaviatura düzümü ilə eynidir. Düymələr mövqelərinə görə göndərilir, simvolları isə Windows yaradır; ona görə Windows-dakı düzüm yazdığınız düzümlə eyni olmalıdır.
+   - **Sürətli qrafika**: yavaş bağlantılar üçün 16 bit rəng və klassik bitmap-lər. Söndürüləndə görüntü RDP 8 qrafika konveyeri (RemoteFX) ilə tam rəngdə gəlir.
+3. İlk dəfə kompüterin sertifikatı FTPS-də olduğu kimi təsdiq üçün göstərilir; Windows kompüterlərində adətən özü-özünə imzalanmış sertifikat olur.
+
+Seansda:
+
+- Masaüstü pəncərəyə sığacaq şəkildə miqyaslanır. Pəncərənin ölçüsünü dəyişdikdən sonra **Pəncərəyə sığdır** yeni ölçü ilə yenidən qoşulur; Windows seansınız və açıq proqramlarınız qalır.
+- ⌘ Ctrl kimi işləyir: ⌘C, ⌘V, ⌘X, ⌘A, ⌘Z, ⌘S və digərləri Windows-da Ctrl-in etdiyini edir. Təkcə ⌘ düyməsini basmaq Başlat menyusunu açır. ⌘Q, ⌘H və ⌘, Mac-də qalır. Masaüstünün üstündəki zolaqda **Başlat menyusu** və **Ctrl+Alt+Del** düymələri var.
+- Mac-də kopyalanan mətni Windows-da yapışdırmaq olar, əksinə də.
+- Bağlantı qırılarsa, digər protokollarda olduğu kimi yenidən qoşulur. Seansı Windows özü bitiribsə (sistemdən çıxılıb, başqa istifadəçi daxil olub, boş qalma vaxtı bitib), səbəb göstərilir və yenidən qoşulmur.
+
+## Qovluqlar
+
+Saxlanmış bağlantıları qovluqlara, qovluqları isə alt qovluqlara ayırmaq olar: müştəriyə, layihəyə və ya mühitə görə.
+
+- Yeni qovluq: ⇧⌘N, yan paneldə *Saxlanmış bağlantılar* başlığının yanındakı qovluq düyməsi və ya bağlantı parametrlərində *Yeni qovluq…*.
+- Bağlantıları və qovluqları köçürmək üçün onları bir qovluğun üzərinə, ən üst səviyyəyə köçürmək üçün isə *Saxlanmış bağlantılar* başlığının üzərinə sürükləyin. Sağ klikləyib **Qovluğa köçür** də seçə bilərsiniz; bu, bir neçə seçilmiş bağlantı üçün də işləyir.
+- Qovluğa sağ klikləyərək onun adını dəyişə, onu silə və ya içində alt qovluq ya da yeni bağlantı yarada bilərsiniz. Qovluğu silmək heç bir bağlantını silmir: içindəkilər bir səviyyə yuxarı köçürülür.
+- Axtarış sahəsi bütün qovluqlardakı bağlantıları tapır. Bağlanmış qovluqlar növbəti açılışda da bağlı qalır.
+- Əsas parol varsa, qovluq adları da siyahının qalanı ilə birlikdə şifrələnir.
+
 ## Təhlükəsizlik
 
-Parametrlər `~/Library/Application Support/macSFTPClient` qovluğunda saxlanılır (*Parametrlər (Settings) > Ümumi*).
+Parametrlər `~/Library/Application Support/Portolan` qovluğunda saxlanılır (*Parametrlər (Settings) > Ümumi*).
 
 | Nə | Necə qorunur |
 | --- | --- |
 | Qovluq | Onu yalnız sizin macOS hesabınız aça bilər (`0700` rejimi; fayllar `0600`). |
-| Saxlanmış parollar və açar parolları | **macOS Açar zəncirində** (Keychain) saxlanılır (xidmət adı `net.sunnetci.macSFTPClient`), proqramın fayllarına heç vaxt yazılmır. Yalnız müvafiq qutunu işarələdikdə yadda saxlanılır; əks halda hər dəfə soruşulur və heç nə yazılmır. |
+| Saxlanmış parollar və açar parolları | **macOS Açar zəncirində** (Keychain) saxlanılır (xidmət adı `net.sunnetci.Portolan`), proqramın fayllarına heç vaxt yazılmır. Yalnız müvafiq qutunu işarələdikdə yadda saxlanılır; əks halda hər dəfə soruşulur və heç nə yazılmır. |
 | Bağlantı siyahısı (`sessions.json`): serverlər, istifadəçilər və qovluqlar | Standart olaraq oxuna bilən JSON. **Əsas parol** təyin edildikdə (*Parametrlər > Təhlükəsizlik*) bütün fayl **AES-256-GCM** ilə şifrələnir; açar paroldan **Argon2id** ilə törədilir. Proqram hər açılışda parolu soruşur. |
 | Etibar edilən SSH açarları və FTPS sertifikatları (`known_hosts`, `known_certs`) | Server adları OpenSSH-in `HashKnownHosts` ilə etdiyi kimi **heş** şəklində saxlanılır. |
 
@@ -155,7 +198,7 @@ Qalan risklər: öz hesabınızda işləyən zərərli proqram sizin oxuya bildi
 macOS 13 və ya daha yeni, Xcode 16 və ya daha yeni (və ya onun Command Line Tools paketi: `xcode-select --install`) və Go 1.26 və ya daha yeni versiya tələb olunur. İlk kompilyasiya SwiftTerm paketini Swift Package Manager ilə yükləyir.
 
 ```sh
-bash scripts/build.sh              # build/macSFTPClient.app və build/macSFTPClient-<versiya>.dmg
+bash scripts/build.sh              # build/Portolan.app və build/Portolan-<versiya>.dmg
 bash scripts/build.sh --universal  # Apple silicon + Intel
 bash scripts/run-dev.sh            # debug yığımı; jurnalı görmək üçün Terminal-dan başladılır
 ```
@@ -167,6 +210,8 @@ Go testləri real SSH/SFTP və FTP/FTPS serverlərini proses daxilində işə sa
 ```sh
 go test ./...
 ```
+
+Uzaq Masaüstü testləri həqiqi Windows kompüterinə də qoşula bilər: `RDP_LIVE_ADDR` (məsələn, `192.168.1.10:3389`), `RDP_LIVE_USER` və `RDP_LIVE_PASSWORD` dəyişənlərini verin. Onlar olmadıqda bu testlər ötürülür.
 
 Proqramı serversiz sınamaq üçün demo serveri işə salın. Sonra `127.0.0.1`, port `2222`, istifadəçi `demo`, parol `demo` ilə qoşulun:
 
@@ -180,15 +225,16 @@ Demo server terminallara da kiçik simulyasiya edilmiş qabıqla cavab verir (`h
 
 ```text
 app/                       SwiftUI proqramı (Swift paketi)
-  Sources/macSFTPClient/   pəncərələr və görünüşlər, terminal, redaktor, Açar zənciri, nüvənin klienti
+  Sources/Portolan/        pəncərələr və görünüşlər, terminal, Uzaq Masaüstü görünüşü, redaktor, Açar zənciri, nüvənin klienti
   Sources/CCore/           Go nüvəsinin C başlıq faylı
 core/bridge/               proqram ilə nüvə arasında JSON API (müqavilə: api.go)
 core/cbridge/              C giriş nöqtələri; libmsccore.a kimi kompilyasiya olunur
-core/remote/               SFTP / FTP / FTPS fayl sistemləri, SSH qabığı, server açarı və sertifikat yoxlaması
+core/remote/               SFTP / FTP / FTPS fayl sistemləri, SSH qabığı, RDP seansı, server açarı və sertifikat yoxlaması
+core/rdp/                  RDP klient protokolu (TLS, NLA, bitmap-lər, RemoteFX qrafika konveyeri, mübadilə buferi)
 core/transfer/             köçürmə tapşırıqları və növbə
 core/syncer/               avtomatik qovluq sinxronlaşdırması
 core/textenc/              redaktor üçün kodlaşdırmalar və sətir sonları
-core/config/               saxlanmış bağlantılar və əsas parol
+core/config/               saxlanmış bağlantılar, onların qovluqları və əsas parol
 core/i18n/                 nüvə mesajlarının tərcümələri
 resources/                 Info.plist, proqram ikonu, proqramın tərcümələri (i18n/*.json)
 scripts/                   build.sh, run-dev.sh
@@ -211,18 +257,19 @@ Türkcə mətn gettext üslubunda mesaj açarıdır.
 - FTP və FTPS-də icazələri dəyişmək olmur və onlar siyahıda göstərilmir.
 - FTP yalnız passiv rejimdə işləyir. Məlumat bağlantıları serverin elan etdiyi ünvana deyil, qoşulduğunuz ünvana açılır; bu, NAT problemlərinin qarşısını alır.
 - Sinxronlaşdırma dəyişiklikləri qovluğu skan edərək aşkar edir, buna görə çox böyük qovluqlarda dəyişikliyin aşkar edilməsi 30 saniyəyə qədər çəkə bilər.
+- Uzaq Masaüstündə səs, disk və printer paylaşımı, bir neçə monitor və RD Gateway yoxdur; siçan göstəricisi Windows-dakı göstəricinin formasını almır. NLA yalnız NTLM ilə işləyir, ona görə NTLM-in söndürüldüyü domenlərdə giriş alınmır. Yalnız TLS-siz köhnə RDP təhlükəsizliyini təklif edən serverlər dəstəklənmir.
 - Proqram notarizasiyadan keçməyib və Mac App Store-da yoxdur; bax: [Quraşdırma](#quraşdırma).
 
 ## Lisenziya
 
-macSFTPClient [Commons Clause şərti ilə Apache License 2.0](LICENSE) lisenziyası ilə yayılır.
+Portolan [Commons Clause şərti ilə Apache License 2.0](LICENSE) lisenziyası ilə yayılır.
 
 - Proqramı pulsuz istifadə edə, köçürə və dəyişdirə bilərsiniz; şirkət daxilində istifadə də buna daxildir.
 - Satış hüququ lisenziyaya daxil deyil. Proqramın özünü və ya dəyəri tamamilə və ya əsasən ondan gələn ödənişli məhsul və ya xidməti (ödənişli hostinq və dəstək daxil olmaqla) satmaq üçün müəllifin ayrıca icazəsi lazımdır. Əlaqə: <https://alptekin.sunnetci.net>
 
 Hüquqi qüvvəyə lisenziya mətni malikdir; bu xülasə yalnız rahatlıq üçündür. Proqramın istifadə etdiyi üçüncü tərəf kitabxanaları öz lisenziyalarına tabedir.
 
-Onların lisenziya mətnləri tətbiqlə birlikdə gəlir: `macSFTPClient.app/Contents/Resources/Acknowledgements.txt`.
+Onların lisenziya mətnləri tətbiqlə birlikdə gəlir: `Portolan.app/Contents/Resources/Acknowledgements.txt`.
 
 ---
 

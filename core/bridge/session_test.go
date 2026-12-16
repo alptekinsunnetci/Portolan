@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/testutil"
+	"github.com/alptekinsunnetci/Portolan/core/testutil"
 )
 
 func TestSessionOpenAsksForHostKey(t *testing.T) {

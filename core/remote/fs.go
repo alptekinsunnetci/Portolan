@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/i18n"
+	"github.com/alptekinsunnetci/Portolan/core/i18n"
 )
 
 // Supported Protocols, as stored in Profile.Protocol.
@@ -24,9 +24,10 @@ const (
 	ProtoFTPS         = "ftps"          // explicit TLS (AUTH TLS), usually port 21
 	ProtoFTPSImplicit = "ftps-implicit" // implicit TLS, usually port 990
 	ProtoSSH          = "ssh"           // SSH terminal only: no SFTP, no file panes
+	ProtoRDP          = "rdp"           // Remote Desktop: a Windows desktop, no file panes
 )
 
-var Protocols = []string{ProtoSFTP, ProtoFTP, ProtoFTPS, ProtoFTPSImplicit, ProtoSSH}
+var Protocols = []string{ProtoSFTP, ProtoFTP, ProtoFTPS, ProtoFTPSImplicit, ProtoSSH, ProtoRDP}
 
 func NormalizeProtocol(p string) string {
 	for _, x := range Protocols {
@@ -43,6 +44,8 @@ func DefaultPort(proto string) int {
 		return 21
 	case ProtoFTPSImplicit:
 		return 990
+	case ProtoRDP:
+		return 3389
 	}
 	return 22
 }
@@ -58,6 +61,8 @@ func ProtocolLabel(proto string) string {
 		return i18n.T("FTPS (örtük)")
 	case ProtoSSH:
 		return "SSH"
+	case ProtoRDP:
+		return "RDP"
 	}
 	return "SFTP"
 }
@@ -76,7 +81,9 @@ type Caps struct {
 }
 
 // FS is a connected remote file system (SFTP or FTP/FTPS). All paths are
-// slash separated; methods are safe for concurrent use.
+// slash separated; methods are safe for concurrent use. SSH terminal and RDP
+// connections are FSs without files: every file operation fails with
+// ErrUnsupported.
 type FS interface {
 	Protocol() string
 	Caps() Caps
@@ -124,6 +131,16 @@ func IsSSH(proto string) bool {
 	return false
 }
 
+// HasFiles reports whether proto gives file panes (and sync rules): not
+// for an SSH terminal or a remote desktop.
+func HasFiles(proto string) bool {
+	switch NormalizeProtocol(proto) {
+	case ProtoSSH, ProtoRDP:
+		return false
+	}
+	return true
+}
+
 // Open connects with the protocol selected in cfg.
 func Open(ctx context.Context, cfg Config, opts DialOptions) (FS, error) {
 	switch NormalizeProtocol(cfg.Protocol) {
@@ -135,6 +152,8 @@ func Open(ctx context.Context, cfg Config, opts DialOptions) (FS, error) {
 			return nil, err
 		}
 		return &shellFS{conn: conn}, nil
+	case ProtoRDP:
+		return DialRDP(ctx, cfg, opts)
 	}
 	conn, err := DialSSH(ctx, cfg, opts)
 	if err != nil {

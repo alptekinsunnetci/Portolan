@@ -3,7 +3,7 @@
 # UI checks of a debug build connected to tools/demoserver; any FAIL fails
 # the run:
 #  - mouse: clicks, double-clicks, right-clicks and drags rows of both file
-#    panes (app/Sources/macSFTPClient/Debug/ClickTest.swift);
+#    panes (app/Sources/Portolan/Debug/ClickTest.swift);
 #  - terminal: types into terminals of an SFTP and an SSH session, against
 #    the demo server's simulated shell (Debug/TerminalTest.swift).
 
@@ -45,7 +45,7 @@ jobs:
           cat "$RUNNER_TEMP/demoserver.log"
       - name: Click test
         run: |
-          APP="$PWD/build/macSFTPClient.app/Contents/MacOS/macSFTPClient"
+          APP="$PWD/build/Portolan.app/Contents/MacOS/Portolan"
           OUT="$PWD/clicks"
           mkdir -p "$OUT"
           defaults delete -g AppleInterfaceStyle 2>/dev/null || true
@@ -69,7 +69,7 @@ jobs:
       - name: Terminal test
         if: always()
         run: |
-          APP="$PWD/build/macSFTPClient.app/Contents/MacOS/macSFTPClient"
+          APP="$PWD/build/Portolan.app/Contents/MacOS/Portolan"
           OUT="$PWD/clicks/terminal"
           mkdir -p "$OUT"
           MSC_SCREENSHOTS="$OUT" MSC_SCREENSHOT_SET=terminal "$APP" -AppleLanguages "(en)" 2>"$OUT/app.log" &

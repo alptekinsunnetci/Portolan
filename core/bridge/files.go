@@ -11,8 +11,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/humanize"
-	"github.com/alptekinsunnetci/macSFTPClient/core/remote"
+	"github.com/alptekinsunnetci/Portolan/core/humanize"
+	"github.com/alptekinsunnetci/Portolan/core/remote"
 )
 
 // fsError maps a file system error: a lost connection, a missing or an

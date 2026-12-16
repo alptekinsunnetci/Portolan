@@ -33,7 +33,7 @@ const (
 	infoPlistPath = "resources/Info.plist"
 )
 
-// location is where a key is used, e.g. "app/Sources/macSFTPClient/X.swift:12".
+// location is where a key is used, e.g. "app/Sources/Portolan/X.swift:12".
 type location string
 
 // diags collects errors and warnings.

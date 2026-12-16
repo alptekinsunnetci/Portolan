@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/config"
-	"github.com/alptekinsunnetci/macSFTPClient/core/humanize"
-	"github.com/alptekinsunnetci/macSFTPClient/core/syncer"
+	"github.com/alptekinsunnetci/Portolan/core/config"
+	"github.com/alptekinsunnetci/Portolan/core/humanize"
+	"github.com/alptekinsunnetci/Portolan/core/syncer"
 )
 
 // syncInterval is how often running rules are checked for a new status.

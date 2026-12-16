@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/appinfo"
-	"github.com/alptekinsunnetci/macSFTPClient/core/i18n"
+	"github.com/alptekinsunnetci/Portolan/core/appinfo"
+	"github.com/alptekinsunnetci/Portolan/core/i18n"
 	"github.com/pkg/sftp"
 	"golang.org/x/crypto/ssh"
 )
@@ -36,6 +36,9 @@ type Config struct {
 	Password   string
 	KeyPath    string
 	Passphrase string
+
+	// RDP only.
+	RDP RDPSettings
 }
 
 func (c Config) Addr() string {
@@ -63,9 +66,17 @@ type DialOptions struct {
 	// KeyboardInteractive answers server prompts that are not a plain password
 	// prompt (e.g. one-time codes). May be nil.
 	KeyboardInteractive ssh.KeyboardInteractiveChallenge
-	// CertDecider is asked about FTPS certificates the system does not trust.
-	// Nil rejects them.
+	// CertDecider is asked about FTPS and RDP certificates the system does
+	// not trust. Nil rejects them.
 	CertDecider CertDecider
+
+	// RDP only; may be nil. They run on the connection's own goroutines.
+	//
+	// RDPFrame says the picture changed (at most about 60 times a second);
+	// RDPConn.CopyFrame reads it.
+	RDPFrame func()
+	// RDPClipboard receives text copied on the remote desktop.
+	RDPClipboard func(text string)
 }
 
 // SSHConn is a live SSH connection, with an SFTP subsystem on top unless it

@@ -15,8 +15,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/appinfo"
-	"github.com/alptekinsunnetci/macSFTPClient/core/i18n"
+	"github.com/alptekinsunnetci/Portolan/core/appinfo"
+	"github.com/alptekinsunnetci/Portolan/core/i18n"
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/knownhosts"
 )
@@ -226,8 +226,8 @@ func KnownHostKeyAlgorithms(addr string) []string {
 // probeKey is a key type no server uses; checking it lists every stored key.
 type probeKey struct{}
 
-func (probeKey) Type() string                                 { return "macsftpclient-probe" }
-func (probeKey) Marshal() []byte                              { return []byte("macsftpclient-probe") }
+func (probeKey) Type() string                                 { return "portolan-probe" }
+func (probeKey) Marshal() []byte                              { return []byte("portolan-probe") }
 func (probeKey) Verify(data []byte, sig *ssh.Signature) error { return errors.New("probe") }
 
 func appendKnownHost(path, hostname string, key ssh.PublicKey) error {

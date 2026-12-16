@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Template for build/macSFTPClient.app/Contents/Info.plist. scripts/build.sh
+<!-- Template for build/Portolan.app/Contents/Info.plist. scripts/build.sh
      replaces __VERSION__ (core/appinfo) and __BUILD__ (git commit count). The
      usage descriptions and the display name are translated in
      resources/i18n/infoplist.json (InfoPlist.strings). -->
@@ -9,17 +9,17 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>macSFTPClient</string>
+	<string>Portolan</string>
 	<key>CFBundleExecutable</key>
-	<string>macSFTPClient</string>
+	<string>Portolan</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>net.sunnetci.macSFTPClient</string>
+	<string>net.sunnetci.Portolan</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>macSFTPClient</string>
+	<string>Portolan</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -51,14 +51,14 @@
 	<key>NSSupportsSuddenTermination</key>
 	<false/>
 	<key>NSDesktopFolderUsageDescription</key>
-	<string>macSFTPClient needs access to your Desktop folder to upload, download and sync the files you choose.</string>
+	<string>Portolan needs access to your Desktop folder to upload, download and sync the files you choose.</string>
 	<key>NSDocumentsFolderUsageDescription</key>
-	<string>macSFTPClient needs access to your Documents folder to upload, download and sync the files you choose.</string>
+	<string>Portolan needs access to your Documents folder to upload, download and sync the files you choose.</string>
 	<key>NSDownloadsFolderUsageDescription</key>
-	<string>macSFTPClient needs access to your Downloads folder to upload, download and sync the files you choose.</string>
+	<string>Portolan needs access to your Downloads folder to upload, download and sync the files you choose.</string>
 	<key>NSNetworkVolumesUsageDescription</key>
-	<string>macSFTPClient needs access to network volumes to upload, download and sync the files you choose.</string>
+	<string>Portolan needs access to network volumes to upload, download and sync the files you choose.</string>
 	<key>NSRemovableVolumesUsageDescription</key>
-	<string>macSFTPClient needs access to removable volumes to upload, download and sync the files you choose.</string>
+	<string>Portolan needs access to removable volumes to upload, download and sync the files you choose.</string>
 </dict>
 </plist>

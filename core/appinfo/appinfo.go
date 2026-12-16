@@ -12,7 +12,7 @@ import (
 
 const (
 	// Name is shown in titles and names the default data folder.
-	Name = "macSFTPClient"
+	Name = "Portolan"
 
 	// Version is the release version (scripts/build.sh reads this line).
 	Version = "1.1.0"
@@ -61,8 +61,8 @@ func SetDataDir(dir string) error {
 }
 
 // DataDir returns (and creates) the data folder: the one given to
-// SetDataDir, otherwise <user config folder>/macSFTPClient, which on macOS
-// is ~/Library/Application Support/macSFTPClient.
+// SetDataDir, otherwise <user config folder>/Portolan, which on macOS
+// is ~/Library/Application Support/Portolan.
 func DataDir() (string, error) {
 	mu.Lock()
 	dir := dataDir

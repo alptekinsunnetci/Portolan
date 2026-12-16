@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/i18n/extract"
+	"github.com/alptekinsunnetci/Portolan/core/i18n/extract"
 )
 
 func scan(t *testing.T) extract.Result {

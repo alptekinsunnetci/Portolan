@@ -12,11 +12,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/config"
-	"github.com/alptekinsunnetci/macSFTPClient/core/humanize"
-	"github.com/alptekinsunnetci/macSFTPClient/core/remote"
-	"github.com/alptekinsunnetci/macSFTPClient/core/syncer"
-	"github.com/alptekinsunnetci/macSFTPClient/core/transfer"
+	"github.com/alptekinsunnetci/Portolan/core/config"
+	"github.com/alptekinsunnetci/Portolan/core/humanize"
+	"github.com/alptekinsunnetci/Portolan/core/remote"
+	"github.com/alptekinsunnetci/Portolan/core/syncer"
+	"github.com/alptekinsunnetci/Portolan/core/transfer"
 )
 
 // workersPerSession is how many top-level transfers one session runs at once.
@@ -54,6 +54,7 @@ type session struct {
 	reconnectAt time.Time
 	waitGen     int // bumped to cancel a pending reconnect
 	autoStarted bool
+	rdpOpen     rdpOpenOptions // Remote Desktop: what the app said at session.open
 
 	jobsMu sync.Mutex
 	jobs   []*jobEntry
@@ -218,6 +219,9 @@ func (s *session) info() SessionInfo {
 		caps := s.rfs.Caps()
 		info.Caps = Caps{Chmod: caps.Chmod, Perms: caps.Perms, PreciseTimes: caps.PreciseTimes}
 		info.ServerInfo = s.rfs.ServerInfo()
+		if conn, ok := s.rfs.(*remote.RDPConn); ok {
+			info.DesktopWidth, info.DesktopHeight = conn.DesktopSize()
+		}
 	}
 	if info.LocalDir == "" {
 		info.LocalDir, _ = os.UserHomeDir()
@@ -269,6 +273,9 @@ func (s *session) connect(byUser bool) *Error {
 	}
 	s.lastErr = ""
 	cfg := s.profile.Config(s.password, s.passphrase)
+	if cfg.Protocol == remote.ProtoRDP {
+		s.rdpOpen.apply(&cfg.RDP)
+	}
 	s.emitStateLocked()
 	s.mu.Unlock()
 
@@ -283,10 +290,12 @@ func (s *session) connect(byUser bool) *Error {
 		KeyboardInteractive: func(name, instruction string, questions []string, echos []bool) ([]string, error) {
 			return s.askChallenge(ctx, a, name, instruction, questions, echos)
 		},
-		CertDecider: func(info remote.CertInfo) bool { return s.askCert(ctx, a, info) },
+		CertDecider:  func(info remote.CertInfo) bool { return s.askCert(ctx, a, info) },
+		RDPFrame:     s.rdpFrame,
+		RDPClipboard: s.rdpClipboard,
 	})
 	var home string
-	if err == nil {
+	if err == nil && cfg.Protocol != remote.ProtoRDP {
 		if home, _ = rfs.Getwd(); home == "" {
 			home = "/"
 		}
@@ -323,6 +332,9 @@ func (s *session) connect(byUser bool) *Error {
 	close(a.done)
 
 	s.logf(T("Bağlandı. Sunucu: %s"), rfs.ServerInfo())
+	if cfg.Protocol == remote.ProtoRDP {
+		s.rdpFrame() // the desktop size is known now
+	}
 	go s.watch(rfs)
 	s.queue.Notify()
 	s.kickSyncers()
@@ -431,6 +443,22 @@ func (s *session) watch(rfs remote.FS) {
 		return
 	}
 	s.rfs = nil
+	if conn, ok := rfs.(*remote.RDPConn); ok && s.wantConn {
+		// The server may have said why it ended the session. After a logoff
+		// or another login taking it over, connecting again would be wrong.
+		if text, final := conn.EndReason(); text != "" {
+			s.logf("%s", text)
+			s.lastErr = text
+			if final {
+				s.wantConn = false
+				s.state = StateDisconnected
+				s.emitStateLocked()
+			} else {
+				s.scheduleReconnectLocked()
+			}
+			return
+		}
+	}
 	if s.wantConn {
 		s.logf("%s", T("Bağlantı beklenmedik biçimde koptu."))
 		s.lastErr = T("bağlantı koptu")
@@ -559,13 +587,15 @@ func (c *Core) sessionOpen(p OpenParams) (any, error) {
 		c.sessions[p.SessionID] = s
 	}
 	c.mu.Unlock()
+	s.mu.Lock()
 	if !isNew {
 		// Opened again, e.g. with a new password after ErrCodeAuth on
 		// session.reconnect: use the new secrets and connect.
-		s.mu.Lock()
 		s.password, s.passphrase = p.Password, p.Passphrase
-		s.mu.Unlock()
 	}
+	s.rdpOpen = rdpOpenOptions{width: p.DesktopWidth, height: p.DesktopHeight,
+		keyboardSource: p.KeyboardSource, keyboardISO: p.KeyboardISO}
+	s.mu.Unlock()
 
 	if e := s.connect(true); e != nil {
 		if isNew {

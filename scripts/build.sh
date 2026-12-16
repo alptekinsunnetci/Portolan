@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026 <Alptekin Sünnetci - https://alptekin.sunnetci.net>
 #
-# Builds macSFTPClient on macOS: the Go core as a static C library, the
+# Builds Portolan on macOS: the Go core as a static C library, the
 # localizations, the SwiftUI app, the app bundle (ad-hoc signed) and a disk
 # image. Run it from any folder:
 #
 #   bash scripts/build.sh [--universal] [--debug] [--skip-dmg] [--allow-missing]
 #
-# Output: build/macSFTPClient.app and build/macSFTPClient-<version>.dmg.
+# Output: build/Portolan.app and build/Portolan-<version>.dmg.
 # Works with the bash 3.2 that comes with macOS.
 
 set -euo pipefail
 
-APP_NAME="macSFTPClient"
+APP_NAME="Portolan"
 MIN_MACOS="13.0"
 MIN_GO_MINOR=26 # Go 1.26 or later
 
@@ -20,7 +20,7 @@ usage() {
 	cat <<'EOF'
 Usage: scripts/build.sh [options]
 
-Builds build/macSFTPClient.app and build/macSFTPClient-<version>.dmg.
+Builds build/Portolan.app and build/Portolan-<version>.dmg.
 
 Options:
   --universal      build for Apple silicon (arm64) and Intel (x86_64);

@@ -53,12 +53,12 @@ jobs:
       - name: Build
         run: bash scripts/build.sh --universal
       - name: Checksum
-        run: cd build && shasum -a 256 macSFTPClient-*.dmg | tee SHA256SUMS.txt
+        run: cd build && shasum -a 256 Portolan-*.dmg | tee SHA256SUMS.txt
       - uses: actions/upload-artifact@v7
         with:
-          name: macSFTPClient
+          name: Portolan
           path: |
-            build/macSFTPClient-*.dmg
+            build/Portolan-*.dmg
             build/SHA256SUMS.txt
           if-no-files-found: error
 
@@ -72,7 +72,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: macSFTPClient
+          name: Portolan
           path: dist
       - name: Create or update the draft
         env:
@@ -82,8 +82,8 @@ jobs:
         run: |
           cd dist
           if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-            gh release upload "$TAG" macSFTPClient-*.dmg SHA256SUMS.txt --repo "$REPO" --clobber
+            gh release upload "$TAG" Portolan-*.dmg SHA256SUMS.txt --repo "$REPO" --clobber
           else
-            gh release create "$TAG" macSFTPClient-*.dmg SHA256SUMS.txt --repo "$REPO" \
-              --draft --title "macSFTPClient ${TAG#v}" --notes "macSFTPClient ${TAG#v}"
+            gh release create "$TAG" Portolan-*.dmg SHA256SUMS.txt --repo "$REPO" \
+              --draft --title "Portolan ${TAG#v}" --notes "Portolan ${TAG#v}"
           fi

@@ -16,7 +16,7 @@ import (
 
 	ftpserver "github.com/fclairamb/ftpserverlib"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/testutil"
+	"github.com/alptekinsunnetci/Portolan/core/testutil"
 )
 
 func TestFTPWrongPassword(t *testing.T) {

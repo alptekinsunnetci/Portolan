@@ -77,7 +77,7 @@ func build(pkg, swiftDir string) (string, error) {
 	}
 
 	var b strings.Builder
-	b.WriteString("macSFTPClient contains the following third-party software. Their\n" +
+	b.WriteString("Portolan contains the following third-party software. Their\n" +
 		"licenses ask for these notices to be included with every copy.\n")
 	for _, n := range all {
 		title := n.name

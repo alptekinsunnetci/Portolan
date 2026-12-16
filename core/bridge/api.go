@@ -3,12 +3,14 @@
 // Package bridge is the only API the Swift user interface talks to.
 //
 // The Swift app links the Go core as a static C library (core/cbridge) with
-// four C functions:
+// five C functions:
 //
 //	char *MSC_Init(const char *paramsJSON);  // InitParams -> Response{InitResult}
 //	char *MSC_Call(const char *requestJSON); // Request    -> Response
 //	char *MSC_NextEvents(int timeoutMs);     // -> JSON array of Event, "[]" on timeout
 //	void  MSC_Free(char *p);                 // frees any string returned above
+//	int   MSC_RDPFrame(const char *sessionID, unsigned char *dst, int dstLen,
+//	                   int *width, int *height); // the remote desktop picture, see RDPFrame
 //
 // Everything is JSON. Calls may block (connecting, listing a slow server,
 // downloading a file for the editor), so Swift must never call them on the
@@ -84,14 +86,14 @@ func (e *Error) Error() string { return e.Message }
 // InitParams is the argument of MSC_Init. Call it once, before anything else.
 type InitParams struct {
 	// DataDir holds sessions.json, known_hosts and known_certs, normally
-	// ~/Library/Application Support/macSFTPClient. Created with mode 0700.
+	// ~/Library/Application Support/Portolan. Created with mode 0700.
 	DataDir string `json:"dataDir"`
 	// Language is one of tr, en, de, ru, az (others fall back to en).
 	Language string `json:"language"`
 }
 
 type InitResult struct {
-	Name    string      `json:"name"`    // "macSFTPClient"
+	Name    string      `json:"name"`    // "Portolan"
 	Version string      `json:"version"` // "1.0.0"
 	Store   StoreStatus `json:"store"`
 }
@@ -124,6 +126,24 @@ const (
 	MethodProfilesList   = "profiles.list"
 	MethodProfilesSave   = "profiles.save"
 	MethodProfilesDelete = "profiles.delete"
+
+	// profiles.move    MoveProfilesParams -> Empty: files connections in a folder.
+	// folders.list     -> []string: every folder ("Customers/ACME"), sorted
+	//                  name by name with parents first; the ones created
+	//                  (even empty) and the ones connections are filed in.
+	// folders.create   FolderParams -> Empty (its parents are created too)
+	// folders.rename   FolderRenameParams -> Empty: renames or moves a folder
+	//                  with its subfolders and connections; onto an existing
+	//                  folder the two merge.
+	// folders.delete   FolderParams -> Empty: what the folder held (connections
+	//                  and subfolders) moves up into the folder that held it;
+	//                  no connection is deleted.
+	// After any of these, profiles.list and folders.list give the new state.
+	MethodProfilesMove = "profiles.move"
+	MethodFoldersList  = "folders.list"
+	MethodFolderCreate = "folders.create"
+	MethodFolderRename = "folders.rename"
+	MethodFolderDelete = "folders.delete"
 
 	// session.open        OpenParams -> SessionInfo. Blocks until connected.
 	//                     May emit "prompt" events meanwhile; answer them with
@@ -212,6 +232,16 @@ const (
 	MethodTerminalWrite  = "terminal.write"
 	MethodTerminalResize = "terminal.resize"
 	MethodTerminalClose  = "terminal.close"
+
+	// rdp.input      RDPInputParams -> Empty: keyboard and mouse for a Remote
+	//                Desktop session. Send the batches of a session one after
+	//                another, never in parallel.
+	// rdp.clipboard  RDPClipboardParams -> Empty: offers text copied on the
+	//                Mac to the remote desktop (it is sent when pasted there).
+	// The desktop picture is read with MSC_RDPFrame (see RDPFrame) after an
+	// "rdpFrame" event.
+	MethodRDPInput     = "rdp.input"
+	MethodRDPClipboard = "rdp.clipboard"
 )
 
 // MinMasterPassword is the shortest master password accepted (in characters).
@@ -240,6 +270,20 @@ type ProfileParams struct {
 	Profile Profile `json:"profile"`
 }
 
+type MoveProfilesParams struct {
+	IDs    []string `json:"ids"`
+	Folder string   `json:"folder"` // "" = top level
+}
+
+type FolderParams struct {
+	Path string `json:"path"` // names joined with "/"
+}
+
+type FolderRenameParams struct {
+	From string `json:"from"`
+	To   string `json:"to"` // the whole new path; "A/B" -> "A/C" renames, "A/B" -> "C/B" moves
+}
+
 type OpenParams struct {
 	// SessionID is chosen by Swift (a UUID string) so that the session can be
 	// closed (canceled) while session.open is still connecting.
@@ -247,6 +291,20 @@ type OpenParams struct {
 	ProfileID  string `json:"profileId"`
 	Password   string `json:"password,omitempty"`
 	Passphrase string `json:"passphrase,omitempty"`
+
+	// Remote Desktop only.
+	//
+	// DesktopWidth and DesktopHeight are the size of the area the desktop is
+	// shown in (points), used when the profile has no fixed resolution.
+	DesktopWidth  int `json:"desktopWidth,omitempty"`
+	DesktopHeight int `json:"desktopHeight,omitempty"`
+	// KeyboardSource is the Mac's current input source ID
+	// ("com.apple.keylayout.Turkish-QWERTY-PC"); it picks the Windows
+	// keyboard layout when the profile does not name one.
+	KeyboardSource string `json:"keyboardSource,omitempty"`
+	// KeyboardISO: the Mac keyboard has the ISO layout (an extra key next
+	// to the left Shift).
+	KeyboardISO bool `json:"keyboardIso,omitempty"`
 }
 
 type SessionParams struct {
@@ -260,6 +318,61 @@ type TerminalOpenParams struct {
 	TerminalID string `json:"terminalId"`
 	Cols       int    `json:"cols"`
 	Rows       int    `json:"rows"`
+}
+
+// RDP input kinds (RDPInput.Kind).
+const (
+	RDPKey        = "key"        // KeyCode, Down
+	RDPMove       = "move"       // X, Y
+	RDPDown       = "down"       // Button, X, Y
+	RDPUp         = "up"         // Button, X, Y
+	RDPWheel      = "wheel"      // Delta, X, Y
+	RDPHWheel     = "hwheel"     // Delta, X, Y
+	RDPSync       = "sync"       // Toggles
+	RDPCtrlAltDel = "ctrlAltDel" // sends Ctrl+Alt+Del
+	RDPWindowsKey = "windowsKey" // presses and releases the Windows key
+)
+
+// Mouse buttons (RDPInput.Button).
+const (
+	RDPButtonLeft   = "left"
+	RDPButtonRight  = "right"
+	RDPButtonMiddle = "middle"
+)
+
+// Lock key states (RDPInput.Toggles), or-ed together.
+const (
+	RDPToggleScroll = 1
+	RDPToggleNum    = 2
+	RDPToggleCaps   = 4
+)
+
+// RDPInput is one keyboard or mouse event. X and Y are pixels of the remote
+// desktop (DesktopWidth×DesktopHeight of SessionInfo), not of the view.
+type RDPInput struct {
+	Kind string `json:"kind"`
+	// KeyCode is the macOS virtual key code (NSEvent.keyCode). Go maps it to
+	// the PC key at the same place, so the Windows layout decides the
+	// character. Command is the Windows key, right Option is AltGr.
+	KeyCode int    `json:"keyCode,omitempty"`
+	Down    bool   `json:"down,omitempty"`
+	Button  string `json:"button,omitempty"`
+	X       int    `json:"x,omitempty"`
+	Y       int    `json:"y,omitempty"`
+	// Delta is in wheel units: 120 is one notch. Positive scrolls up (wheel)
+	// or right (hwheel).
+	Delta   int    `json:"delta,omitempty"`
+	Toggles uint32 `json:"toggles,omitempty"`
+}
+
+type RDPInputParams struct {
+	SessionID string     `json:"sessionId"`
+	Events    []RDPInput `json:"events"`
+}
+
+type RDPClipboardParams struct {
+	SessionID string `json:"sessionId"`
+	Text      string `json:"text"`
 }
 
 type TerminalParams struct {
@@ -403,9 +516,11 @@ const (
 	ProtoFTPS         = "ftps"          // explicit TLS (AUTH TLS), port 21
 	ProtoFTPSImplicit = "ftps-implicit" // implicit TLS, port 990
 	ProtoSSH          = "ssh"           // SSH terminal: no file panes and no sync rules
+	ProtoRDP          = "rdp"           // Remote Desktop: no file panes and no sync rules
 )
 
-// Authentication types for Profile.AuthType (keys only with SFTP and SSH).
+// Authentication types for Profile.AuthType (keys only with SFTP and SSH;
+// Remote Desktop always uses a password).
 const (
 	AuthPassword = "password"
 	AuthKey      = "key"
@@ -427,9 +542,24 @@ type Profile struct {
 	LocalDir     string     `json:"localDir,omitempty"`  // start folder on this Mac
 	RemoteDir    string     `json:"remoteDir,omitempty"` // start folder on the server
 	SyncRules    []SyncRule `json:"syncRules"`
+	// Folder is where the connection is filed in the list: folder names
+	// joined with "/" ("Customers/ACME"); "" is the top level.
+	Folder string `json:"folder"`
+
+	// Remote Desktop (ProtoRDP) only. The user name may be DOMAIN\user.
+	//
+	// RDPResolution is the desktop size, "1920x1080"; "" = the window size
+	// when connecting.
+	RDPResolution string `json:"rdpResolution,omitempty"`
+	// RDPFastGraphics: 16-bit colour and no RDP 8 graphics pipeline, for
+	// slow links.
+	RDPFastGraphics bool `json:"rdpFastGraphics,omitempty"`
+	// RDPKeyboard is the Windows keyboard layout ID in hex ("0000041F" =
+	// Turkish Q); "" = the one matching the Mac's input source.
+	RDPKeyboard string `json:"rdpKeyboard,omitempty"`
 
 	// Filled in by Go, ignored when saving.
-	ProtocolLabel string `json:"protocolLabel"` // "SFTP", "FTP", "FTPS", "FTPS (implicit)", "SSH"
+	ProtocolLabel string `json:"protocolLabel"` // "SFTP", "FTP", "FTPS", "FTPS (implicit)", "SSH", "RDP"
 	Subtitle      string `json:"subtitle"`      // "user@host:port"
 }
 
@@ -462,6 +592,10 @@ type SessionInfo struct {
 	LocalDir      string `json:"localDir"`  // where the local pane starts
 	RemoteDir     string `json:"remoteDir"` // where the remote pane starts
 	Caps          Caps   `json:"caps"`
+	// Remote Desktop: the desktop size in pixels (0 otherwise, and while
+	// not connected).
+	DesktopWidth  int `json:"desktopWidth,omitempty"`
+	DesktopHeight int `json:"desktopHeight,omitempty"`
 }
 
 // Entry is one row of a file listing.
@@ -609,6 +743,13 @@ const (
 	// "terminalClosed": the shell of Terminal.TerminalID ended; Terminal.Text
 	// says why ("Session ended (exit code 1).", "Connection closed.").
 	EventTerminalClosed = "terminalClosed"
+	// "rdpFrame": the remote desktop of SessionID changed (or its size did);
+	// Swift reads the picture with MSC_RDPFrame. Events not yet fetched merge
+	// into one per session, and Go sends at most ~60 a second.
+	EventRDPFrame = "rdpFrame"
+	// "rdpClipboard": Text was copied on the remote desktop of SessionID;
+	// Swift puts it on the Mac clipboard.
+	EventRDPClipboard = "rdpClipboard"
 )
 
 type Event struct {
@@ -622,6 +763,7 @@ type Event struct {
 	Log       *LogLine       `json:"log,omitempty"`
 	Path      string         `json:"path,omitempty"`
 	Terminal  *TerminalEvent `json:"terminal,omitempty"`
+	Text      string         `json:"text,omitempty"` // rdpClipboard
 }
 
 type TerminalEvent struct {

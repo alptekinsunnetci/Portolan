@@ -1,9 +1,10 @@
-# macSFTPClient architecture
+# Portolan architecture
 
-macSFTPClient is the macOS edition of netio.winSftpClient: an SFTP, FTP and
-FTPS client with several sessions at once, a transfer queue, a remote text
-editor that keeps encodings, one-way automatic folder sync and an SSH
-terminal.
+Portolan (called macSFTPClient up to version 1.1) is the macOS edition of
+netio.winSftpClient: an SFTP, FTP and FTPS client with several sessions at
+once, a transfer queue, a remote text editor that keeps encodings, one-way
+automatic folder sync, an SSH terminal and a Remote Desktop (RDP) client.
+Saved connections can be sorted into folders.
 
 It has two halves:
 
@@ -12,7 +13,7 @@ It has two halves:
 | Core | Go | `core/` | Protocols, transfers, sync, encodings, saved connections, translations of its own texts |
 | App | Swift (SwiftUI, AppKit for the file tables and the editor, SwiftTerm for the terminal) | `app/` | Windows, menus, dialogs, Keychain, Trash, Finder drag and drop |
 
-The core is compiled into a static library (`libmsccore.a`) with four C
+The core is compiled into a static library (`libmsccore.a`) with five C
 functions (`app/Sources/CCore/msccore.h`). Swift sends JSON requests and
 polls JSON events. `core/bridge/api.go` is the single source of truth for
 method names, parameters, results, events and error codes.
@@ -21,21 +22,22 @@ method names, parameters, results, events and error codes.
 
 ```text
 core/bridge/      the API the app uses (api.go = contract), fully tested in Go
-core/cbridge/     cgo wrapper exporting MSC_Init / MSC_Call / MSC_NextEvents / MSC_Free
-core/remote/      SFTP, FTP, FTPS file systems, SSH shells, host key and certificate checks
+core/cbridge/     cgo wrapper exporting MSC_Init / MSC_Call / MSC_NextEvents / MSC_Free / MSC_RDPFrame
+core/remote/      SFTP, FTP, FTPS file systems, SSH shells, RDP sessions, host key and certificate checks
+core/rdp/         RDP client protocol (TLS, NLA, bitmaps, graphics pipeline in core/rdp/egfx, clipboard)
 core/transfer/    transfer jobs and queue
 core/syncer/      automatic folder sync (polling watcher)
 core/textenc/     encoding and line ending detection for the editor
-core/config/      saved connections, optional master password (Argon2id + AES-256-GCM)
+core/config/      saved connections and their folders, optional master password (Argon2id + AES-256-GCM)
 core/i18n/        translations of the core's texts (catalog_*.go)
 app/Package.swift Swift package; links build/core/libmsccore.a
-app/Sources/macSFTPClient/  the SwiftUI app
+app/Sources/Portolan/  the SwiftUI app
 resources/        Info.plist template, AppIcon.icns, translations of the app's texts (i18n/*.json)
 tools/genstrings/ turns resources/i18n into <lang>.lproj/Localizable.strings
 tools/mkicns/     draws the app icon
 tools/demoserver/ local SFTP/SSH server with a sample site and a simulated shell, for trying the app and for screenshots
 tools/notices/    writes Acknowledgements.txt (licenses of the Go modules and Swift packages in the app)
-scripts/build.sh  builds everything into build/macSFTPClient.app and a .dmg
+scripts/build.sh  builds everything into build/Portolan.app and a .dmg
 .github/workflows/build.yml        Go tests (Linux, macOS), universal app and .dmg; draft release for v* tags
 .github/workflows/screenshots.yml  README screenshots (manual run)
 .github/workflows/clicks.yml       UI tests: file tables and terminal (pushes to main that touch the app, or manual run)
@@ -45,7 +47,7 @@ scripts/build.sh  builds everything into build/macSFTPClient.app and a .dmg
 
 `screenshots.yml` builds a debug app and starts `tools/demoserver`. It then
 runs the app once per language with `MSC_SCREENSHOTS=<folder>`, which starts
-the scripted tour in `app/Sources/macSFTPClient/Debug/ScreenshotTour.swift`:
+the scripted tour in `app/Sources/Portolan/Debug/ScreenshotTour.swift`:
 connect, transfer a few files, start the sync rule, open the editor and
 the connection sheet, then set a master password for the unlock picture.
 The tour is compiled only into debug builds (`#if DEBUG`). The pictures in
@@ -93,6 +95,52 @@ into real terminals with `NSApp.postEvent` against the simulated shell of the
 demo server (`core/testutil/shell.go`), then fails on any `FAIL` line in
 `terminal.txt`.
 
+## Remote Desktop
+
+`core/rdp` speaks RDP as a client: X.224 negotiation, TLS, NLA (CredSSP
+with NTLMv2), MCS/GCC, capabilities, fast-path input and output. The
+picture arrives as bitmap updates (interleaved RLE or planar) or, when the
+server offers it and the profile allows *fast graphics*, through the
+graphics pipeline (`core/rdp/egfx`: RemoteFX, planar, uncompressed).
+Servers that only offer the old RDP security without TLS are refused. The
+clipboard channel carries text both ways.
+
+`core/remote/rdp.go` wraps a connection as `RDPConn`, which keeps the
+desktop in a frame buffer (BGRA, rows top-down). The bridge announces new
+pictures with `rdpFrame` events, at most 60 a second and merged per
+session. Swift then copies the pixels with the fifth C function,
+`MSC_RDPFrame`, on a background queue and shows them as a `CGImage` in a
+layer scaled to the view (`RDP/RDPDisplayView.swift`).
+
+Input goes in batches through `rdp.input`: keys as macOS virtual key codes,
+which the core turns into scan codes (the Windows keyboard layout follows
+the Mac's input source unless the profile names one); mouse positions in
+desktop pixels; wheel steps; the lock keys. ⌘ acts as Ctrl on the remote
+desktop (⌘C, ⌘V, ⌘A…), a short press of ⌘ alone sends the Windows key, and
+⌘Q, ⌘H and ⌘, stay with the Mac. When the view gets the keyboard, changed
+Mac clipboard text is offered with `rdp.clipboard`; text copied on the
+remote side arrives in `rdpClipboard` events. Keys and buttons still held
+are released when the window loses focus.
+
+The desktop has the profile's resolution or, without one, the size of the
+view when connecting; *Fit to window* connects again with the current view
+size, and Windows keeps the user's session. A connection that drops is
+reconnected like the other protocols, except when the server ended the
+session on purpose (logoff, another user took over, timeout): then the
+reason is shown.
+
+## Folders
+
+A profile's `folder` is a path such as `Customers/ACME` (names joined with
+`/`, at most 100 characters a name and 16 levels). The store also lists the
+folders the user created, so empty ones are kept, inside the encrypted file
+too. `folders.create`, `folders.rename` (moves everything inside; renaming
+onto an existing folder merges them), `folders.delete` (whatever was inside
+moves one level up; no connection is deleted) and `profiles.move` change
+them. The sidebar shows the tree; connections and folders are dragged onto a
+folder, or onto the *Saved* header for the top level, and folded folders
+are remembered in the app's preferences.
+
 ## Threading
 
 - `MSC_Call` may block (connecting, listing a slow server, downloading a file
@@ -109,14 +157,27 @@ demo server (`core/testutil/shell.go`), then fails on any `FAIL` line in
 
 - The core never stores passwords. Profiles only carry `savePassword`.
 - Swift keeps saved passwords and key passphrases in the login Keychain
-  (generic password, service `net.sunnetci.macSFTPClient`, account
+  (generic password, service `net.sunnetci.Portolan`, account
   `<profileID>` for the password and `<profileID>.passphrase`) and passes
   them to `session.open`. Without a saved password Swift asks for it.
 - The optional master password encrypts the whole connection list
   (`sessions.json`) in the core. When the store is locked at start, Swift
   shows the unlock screen first.
-- The data folder `~/Library/Application Support/macSFTPClient` is created
+- The data folder `~/Library/Application Support/Portolan` is created
   with mode 0700. Host names in `known_hosts` / `known_certs` are hashed.
+
+## Former name
+
+Up to version 1.1 the app was called macSFTPClient. `Migration.swift` takes
+over what that version left: it moves the data folder
+`~/Library/Application Support/macSFTPClient` to the new one if that does
+not exist yet, and on the first start copies the preferences of the bundle
+identifier `net.sunnetci.macSFTPClient`. Keychain items of the service
+`net.sunnetci.macSFTPClient` are moved to the new service one at a time, the
+first time each is read. The encrypted `sessions.json` keeps
+`macSFTPClient/sessions/v2` in its additional data (`core/config/seal.go`):
+that string is part of the file format and does not change with the name.
+The internal names `libmsccore`, `MSC_*` and the `CCore` module also stay.
 
 ## Localization
 
@@ -144,7 +205,7 @@ Azərbaycanca (az).
 On a Mac with Xcode 16 or later (or its Command Line Tools) and Go 1.26:
 
 ```sh
-bash scripts/build.sh              # build/macSFTPClient.app and build/macSFTPClient-<version>.dmg
+bash scripts/build.sh              # build/Portolan.app and build/Portolan-<version>.dmg
 bash scripts/build.sh --universal  # Apple silicon + Intel
 bash scripts/run-dev.sh            # debug build, started from the terminal
 ```

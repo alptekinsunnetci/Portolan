@@ -29,7 +29,7 @@ import (
 	"sync"
 )
 
-const modulePath = "github.com/alptekinsunnetci/macSFTPClient"
+const modulePath = "github.com/alptekinsunnetci/Portolan"
 
 // masterSize is the size the icon is drawn at.
 const masterSize = 1024

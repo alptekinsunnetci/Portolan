@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/remote"
+	"github.com/alptekinsunnetci/Portolan/core/remote"
 )
 
 // terminal is an interactive shell on the SSH connection of a session.

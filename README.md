@@ -1,8 +1,10 @@
-# macSFTPClient
+# Portolan
 
 **English** · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md)
 
-A native macOS client for **SFTP, FTP and FTPS**, with an **SSH terminal**. It keeps several servers open at once, each with its own transfer queue. It also has a built-in editor for remote text files and automatic folder sync.
+A native macOS client for **SFTP, FTP and FTPS**, with an **SSH terminal** and **Remote Desktop (RDP)**. It keeps several servers open at once, each with its own transfer queue. It also has a built-in editor for remote text files, automatic folder sync and folders to keep saved connections in order.
+
+The name comes from the portolan charts that medieval sailors used to find their way from harbour to harbour. The app used to be called macSFTPClient; see [Upgrading from macSFTPClient](#upgrading-from-macsftpclient).
 
 ![Main window](docs/images/main-en.png)
 
@@ -21,6 +23,7 @@ The Windows edition is [netio.winSftpClient](https://github.com/alptekinsunnetci
   | FTPS, explicit (AUTH TLS) | 21 | Starts in plain text, then switches to TLS. |
   | FTPS, implicit | 990 | TLS from the start. |
   | SSH (terminal) | 22 | A terminal only, no file transfer. Password or OpenSSH private key. |
+  | Remote Desktop (RDP) | 3389 | A Windows desktop in the session window. TLS and network level authentication (NLA); clipboard text both ways. |
 
 - **Several sessions at once.** Each connection is a session in the sidebar, with its own transfer queue, sync rules and log. The same server can be open more than once.
 - **Two-pane file manager.** This Mac is on the left and the server on the right. You can rename, delete, create folders, copy paths and show local items in Finder. On SFTP you can also `chmod`. Local items you delete go to the Trash.
@@ -29,6 +32,8 @@ The Windows edition is [netio.winSftpClient](https://github.com/alptekinsunnetci
 - **Remote file editor.** Edit any text file on the server and save it back: `.php`, `.asp`, `.aspx`, `.py`, `.go`, `.txt`, `.json`, `.xml`, `.conf` and others. Encodings and line endings are kept. See [Remote editor](#remote-editor).
 - **Automatic folder sync.** Changes in a folder on this Mac are sent to a folder on the server. See [Automatic folder sync](#automatic-folder-sync).
 - **SSH terminal.** A built-in terminal: open an SSH connection that is only a terminal, or open terminals on an SFTP connection with the **Terminal** button, which reuses its login. See [SSH terminal](#ssh-terminal).
+- **Remote Desktop.** Connect to Windows computers and servers over RDP. The desktop fits the window, ⌘ works as Ctrl, and text copied on one side can be pasted on the other. See [Remote Desktop](#remote-desktop).
+- **Folders for saved connections.** Sort saved connections into folders and subfolders, by customer or project, and drag them around. See [Folders](#folders).
 - **Automatic reconnect.** If a connection drops, the app retries after 2 s, doubling the wait up to 1 min. It does not retry after a wrong password or a rejected key.
 - **Server verification.** SSH host keys and untrusted FTPS certificates are confirmed on first use. If they change later, you get a warning and rejecting is the default.
 - **Passwords in the Keychain.** Saved passwords and key passphrases live in the macOS Keychain, never in the app's files. An optional master password encrypts the whole connection list. See [Security](#security).
@@ -53,28 +58,39 @@ Main window in other languages: [Türkçe](docs/images/main-tr.png) · [Deutsch]
 ### With Homebrew
 
 ```bash
-brew install --cask alptekinsunnetci/tap/macsftpclient
+brew install --cask alptekinsunnetci/tap/portolan
 ```
 
 Homebrew checks the download against its SHA-256 checksum, and the cask removes the quarantine flag, so the app starts without the Gatekeeper warning described below. Later:
 
 ```bash
-brew upgrade --cask macsftpclient            # update
-brew uninstall --cask macsftpclient          # remove, keep the settings
-brew uninstall --zap --cask macsftpclient    # also delete connections and settings
+brew upgrade --cask portolan                 # update
+brew uninstall --cask portolan               # remove, keep the settings
+brew uninstall --zap --cask portolan         # also delete connections and settings
 ```
 
 Saved passwords stay in the Keychain after the app is removed; delete them first with *Settings > Security > Delete Saved Passwords from the Keychain…*.
 
 ### From the disk image
 
-1. Download `macSFTPClient-<version>.dmg` from [Releases](https://github.com/alptekinsunnetci/macSFTPClient/releases/latest), open it and drag **macSFTPClient** to **Applications**.
+1. Download `Portolan-<version>.dmg` from [Releases](https://github.com/alptekinsunnetci/Portolan/releases/latest), open it and drag **Portolan** to **Applications**.
 2. The app is not signed with an Apple Developer ID or notarized, so macOS refuses the first start of a downloaded copy with a warning that it cannot verify the app. Close the warning without moving the app to the Trash, then:
-   - open **System Settings > Privacy & Security**, scroll down to the message about macSFTPClient and click **Open Anyway**, then confirm with your password; or
+   - open **System Settings > Privacy & Security**, scroll down to the message about Portolan and click **Open Anyway**, then confirm with your password; or
    - on macOS 13 and 14 only: Control-click the app in Finder, choose **Open**, then **Open** again; or
-   - in Terminal: `xattr -dr com.apple.quarantine /Applications/macSFTPClient.app`
+   - in Terminal: `xattr -dr com.apple.quarantine /Applications/Portolan.app`
 
    This is needed once. A copy you [build](#building) yourself starts without it.
+
+### Upgrading from macSFTPClient
+
+Portolan is the new name of macSFTPClient. On its first start it takes over what the old app left: the connections and settings (the folder `~/Library/Application Support/macSFTPClient` is moved to `…/Portolan`), the preferences, and the passwords saved in the Keychain. Each password is moved the first time it is needed; macOS may ask once whether Portolan may use it. An encrypted connection list opens with the same master password. Delete the old macSFTPClient.app afterwards: after the move it would start with an empty list.
+
+With Homebrew, remove the old cask without `--zap`, so the settings stay, then install the new one:
+
+```bash
+brew uninstall --cask macsftpclient
+brew install --cask alptekinsunnetci/tap/portolan
+```
 
 ## Getting started
 
@@ -89,6 +105,7 @@ Saved passwords stay in the Keychain after the app is removed; delete them first
 | ⌘R | Refresh |
 | ⇧⌘. | Show hidden files on this Mac |
 | ⌘N | New connection |
+| ⇧⌘N | New folder for saved connections |
 | ⌘O | Open the selected saved connection |
 | ⇧⌘W | Close the session |
 | ⌘T | New terminal on the selected session |
@@ -135,14 +152,40 @@ When a rule starts, it first compares the two folders and sends what is missing 
 - **When the shell ends**, the terminal says why: `exit`, its exit code or a dropped connection. Press Return (or **Restart Shell**) for a new shell. After a dropped connection, the terminal of an SSH connection starts a new shell when the session reconnects; a terminal window of an SFTP connection offers **Reconnect**.
 - **Closing.** Closing a terminal window or tab ends its shell. Closing the session closes its terminals, after asking.
 
+## Remote Desktop
+
+1. Click **New Connection…**, choose **RDP — Windows Remote Desktop**, and enter the computer's name or address, the user and the password. For a domain account, write the user as `DOMAIN\user`.
+2. Optional settings:
+   - **Screen resolution**: *Window size* (the size of the window when connecting; the default) or a fixed size such as 1920 × 1080.
+   - **Keyboard layout (Windows)**: by default the same as the Mac's current input source. Keys are sent by position and Windows turns them into characters, so the layout in Windows should match the one you type with.
+   - **Fast graphics**: 16-bit colour and classic bitmaps for slow connections. Without it the picture comes in full colour over the RDP 8 graphics pipeline (RemoteFX).
+3. The first time, the computer's certificate is shown for confirmation, as with FTPS; Windows computers usually have a self-signed one.
+
+In the session:
+
+- The desktop is scaled to fit the window. After you resize the window, **Fit to Window** connects again with the new size; Windows keeps your session and its programs.
+- ⌘ works as Ctrl: ⌘C, ⌘V, ⌘X, ⌘A, ⌘Z, ⌘S and the rest do what Ctrl does in Windows. Pressing ⌘ alone opens the Start menu. ⌘Q, ⌘H and ⌘, stay with the Mac. The bar above the desktop has **Start menu** and **Ctrl+Alt+Del** buttons.
+- Text copied on the Mac can be pasted in Windows, and the other way round.
+- If the connection drops, the app reconnects as with the other protocols. If Windows ended the session (signed out, another user signed in, idle time limit), the reason is shown and it does not reconnect.
+
+## Folders
+
+Saved connections can be sorted into folders, and folders into subfolders: by customer, by project, by environment.
+
+- New folder: ⇧⌘N, the folder button next to *Saved Connections* in the sidebar, or *New Folder…* in the connection settings.
+- Drag connections and folders onto a folder to move them there, or onto *Saved Connections* to move them to the top level. You can also right-click and choose **Move to Folder**, which works with several selected connections too.
+- Right-click a folder to rename it, delete it, or create a subfolder or a connection in it. Deleting a folder deletes no connection: what was inside moves one level up.
+- The search field finds connections in every folder. Collapsed folders stay collapsed the next time.
+- With a master password, the folder names are encrypted along with the rest of the list.
+
 ## Security
 
-Settings live in `~/Library/Application Support/macSFTPClient` (*Settings > General*).
+Settings live in `~/Library/Application Support/Portolan` (*Settings > General*).
 
 | What | How it is protected |
 | --- | --- |
 | The folder | Only your macOS account can open it (mode `0700`; files `0600`). |
-| Saved passwords and key passphrases | Kept in the **macOS Keychain** (service `net.sunnetci.macSFTPClient`), never in the app's files. They are only saved if you tick the box; otherwise you are asked each time and nothing is stored. |
+| Saved passwords and key passphrases | Kept in the **macOS Keychain** (service `net.sunnetci.Portolan`), never in the app's files. They are only saved if you tick the box; otherwise you are asked each time and nothing is stored. |
 | Connection list (`sessions.json`) with servers, users and folders | Readable JSON by default. With a **master password** (*Settings > Security*), the whole file is encrypted with **AES-256-GCM** under a key derived from the password with **Argon2id**. The app asks for the password at every start. |
 | Trusted SSH keys and FTPS certificates (`known_hosts`, `known_certs`) | Host names are stored **hashed**, as OpenSSH does with `HashKnownHosts`. |
 
@@ -155,7 +198,7 @@ Remaining risks: malware running under your own account may be able to read what
 Requires macOS 13 or later, Xcode 16 or later (or its Command Line Tools: `xcode-select --install`) and Go 1.26 or newer. The first build downloads the SwiftTerm package with Swift Package Manager.
 
 ```sh
-bash scripts/build.sh              # build/macSFTPClient.app and build/macSFTPClient-<version>.dmg
+bash scripts/build.sh              # build/Portolan.app and build/Portolan-<version>.dmg
 bash scripts/build.sh --universal  # Apple silicon + Intel
 bash scripts/run-dev.sh            # debug build, started from Terminal so its log is visible
 ```
@@ -167,6 +210,8 @@ The Go tests start real SSH/SFTP and FTP/FTPS servers in-process. They run on an
 ```sh
 go test ./...
 ```
+
+The Remote Desktop tests can also connect to a real Windows computer: set `RDP_LIVE_ADDR` (for example `192.168.1.10:3389`), `RDP_LIVE_USER` and `RDP_LIVE_PASSWORD`. Without them those tests are skipped.
 
 To try the app without a server, start the demo server. Then connect to `127.0.0.1`, port `2222`, user `demo`, password `demo`:
 
@@ -180,15 +225,16 @@ The demo server also answers terminals, with a small simulated shell (`help` lis
 
 ```text
 app/                       SwiftUI app (Swift package)
-  Sources/macSFTPClient/   windows and views, terminal, editor, Keychain, client of the core
+  Sources/Portolan/        windows and views, terminal, Remote Desktop view, editor, Keychain, client of the core
   Sources/CCore/           C header of the Go core
 core/bridge/               JSON API between the app and the core (api.go is the contract)
 core/cbridge/              C entry points, built as libmsccore.a
-core/remote/               SFTP / FTP / FTPS file systems, SSH shell, host key and certificate checks
+core/remote/               SFTP / FTP / FTPS file systems, SSH shell, RDP session, host key and certificate checks
+core/rdp/                  RDP client protocol (TLS, NLA, bitmaps, RemoteFX graphics pipeline, clipboard)
 core/transfer/             transfer jobs and queue
 core/syncer/               automatic folder sync
 core/textenc/              encodings and line endings for the editor
-core/config/               saved connections and master password
+core/config/               saved connections, their folders and master password
 core/i18n/                 translations of the core's messages
 resources/                 Info.plist, app icon, translations of the app (i18n/*.json)
 scripts/                   build.sh, run-dev.sh
@@ -211,18 +257,19 @@ The Turkish text is the message key, gettext style.
 - On FTP and FTPS, permissions cannot be changed and are not listed.
 - FTP uses passive mode only. Data connections go to the address you connected to, not the one the server announces, which avoids NAT problems.
 - Sync notices changes by scanning the folder, so on very large folders a change can take up to 30 seconds to be noticed.
+- Remote Desktop has no sound, no shared drives or printers, no multiple monitors and no RD Gateway, and the mouse pointer does not take the shape of the Windows one. NLA uses NTLM only, so domains that turn NTLM off refuse the login. Servers that offer only the old RDP security without TLS are not supported.
 - The app is not notarized and is not on the Mac App Store; see [Installing](#installing).
 
 ## License
 
-macSFTPClient is licensed under the [Apache License 2.0 with the Commons Clause](LICENSE).
+Portolan is licensed under the [Apache License 2.0 with the Commons Clause](LICENSE).
 
 - You may use, copy and change it free of charge, including inside a company.
 - The right to sell it is not included. Selling the software itself, or a paid product or service whose value comes entirely or substantially from it (paid hosting or support included), needs separate permission from the author. Contact: <https://alptekin.sunnetci.net>
 
 The license text is binding; this summary is only for convenience. Third-party libraries used by the program keep their own licenses.
 
-Their license texts ship with the app, in `macSFTPClient.app/Contents/Resources/Acknowledgements.txt`.
+Their license texts ship with the app, in `Portolan.app/Contents/Resources/Acknowledgements.txt`.
 
 ---
 

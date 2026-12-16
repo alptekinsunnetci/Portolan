@@ -322,7 +322,7 @@ func read(t *testing.T, root, rel string) string {
 func fixture(t *testing.T) string {
 	root := t.TempDir()
 	write(t, root, "go.mod", "module "+modulePath+"\n\ngo 1.26\n")
-	write(t, root, "app/Sources/macSFTPClient/App.swift", `import SwiftUI
+	write(t, root, "app/Sources/Portolan/App.swift", `import SwiftUI
 
 // L("Yorumdaki anahtar") is not a key.
 func L(_ key: String, _ args: CVarArg...) -> String { key }
@@ -336,12 +336,12 @@ struct ContentView: View {
     }
 }
 `)
-	write(t, root, "app/Sources/macSFTPClient/Views/Transfer.swift", `let a = "\(L("Boyut")): \(URL(string: "x")!)"
+	write(t, root, "app/Sources/Portolan/Views/Transfer.swift", `let a = "\(L("Boyut")): \(URL(string: "x")!)"
 let b = L("\"%@\" silinsin mi?\nGeri alınamaz.", name)
 `)
 	write(t, root, "resources/Info.plist", `<?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
-<key>CFBundleDisplayName</key><string>macSFTPClient</string>
+<key>CFBundleDisplayName</key><string>Portolan</string>
 <key>NSDesktopFolderUsageDescription</key><string>x</string>
 </dict></plist>
 `)
@@ -357,7 +357,7 @@ let b = L("\"%@\" silinsin mi?\nGeri alınamaz.", name)
 	info := map[string]map[string]string{}
 	for _, lang := range allLangs {
 		info[lang] = map[string]string{
-			"CFBundleDisplayName":             "macSFTPClient",
+			"CFBundleDisplayName":             "Portolan",
 			"NSDesktopFolderUsageDescription": "Desktop " + lang,
 		}
 	}
@@ -406,7 +406,7 @@ func TestBuildEndToEnd(t *testing.T) {
 			t.Errorf("%s: %d entries, want 4", lang, len(loc))
 		}
 		info := parseStrings(t, read(t, root, "out/"+lang+".lproj/InfoPlist.strings"))
-		want := map[string]string{"CFBundleDisplayName": "macSFTPClient", "NSDesktopFolderUsageDescription": "Desktop " + lang}
+		want := map[string]string{"CFBundleDisplayName": "Portolan", "NSDesktopFolderUsageDescription": "Desktop " + lang}
 		if !reflect.DeepEqual(info, want) {
 			t.Errorf("%s InfoPlist.strings = %v, want %v", lang, info, want)
 		}
@@ -473,7 +473,7 @@ func TestBuildProblems(t *testing.T) {
 				m["%ld dosya seçili"] = "Выбрано файлов: %@"
 				writeJSON(t, root, "resources/i18n/ru.json", m)
 			},
-			strict: `format specifiers differ for "%ld dosya seçili" (used at app/Sources/macSFTPClient/App.swift:9): key has %ld, translation has %@`,
+			strict: `format specifiers differ for "%ld dosya seçili" (used at app/Sources/Portolan/App.swift:9): key has %ld, translation has %@`,
 		},
 		{
 			name: "duplicate key",
@@ -511,9 +511,9 @@ func TestBuildProblems(t *testing.T) {
 		{
 			name: "bad key literal in Swift",
 			change: func(t *testing.T, root string) {
-				write(t, root, "app/Sources/macSFTPClient/Bad.swift", "\n\nlet x = L(\"Merhaba \\(name)\")\n")
+				write(t, root, "app/Sources/Portolan/Bad.swift", "\n\nlet x = L(\"Merhaba \\(name)\")\n")
 			},
-			strict: `app/Sources/macSFTPClient/Bad.swift:3: L( key: string interpolation is not allowed`,
+			strict: `app/Sources/Portolan/Bad.swift:3: L( key: string interpolation is not allowed`,
 		},
 	}
 	for _, tt := range tests {

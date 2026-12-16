@@ -5,7 +5,7 @@ package bridge
 import (
 	"fmt"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/i18n"
+	"github.com/alptekinsunnetci/Portolan/core/i18n"
 )
 
 // T and Tf translate the core's texts; the Turkish source text is the key

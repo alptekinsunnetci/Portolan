@@ -17,8 +17,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/alptekinsunnetci/macSFTPClient/core/i18n"
-	"github.com/alptekinsunnetci/macSFTPClient/core/remote"
+	"github.com/alptekinsunnetci/Portolan/core/i18n"
+	"github.com/alptekinsunnetci/Portolan/core/remote"
 )
 
 type Direction int
