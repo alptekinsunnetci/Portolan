@@ -1,10 +1,26 @@
-# Portolan
+<p align="center">
+  <img src="docs/images/icon.png" width="128" height="128" alt="Portolan-Symbol">
+</p>
 
-[English](README.md) · [Türkçe](README.tr.md) · **Deutsch** · [Русский](README.ru.md) · [Azərbaycanca](README.az.md)
+<h1 align="center">Portolan</h1>
+
+<p align="center"><strong>SFTP · FTP · FTPS · SSH · RDP</strong></p>
+
+<p align="center">
+  <a href="https://github.com/alptekinsunnetci/Portolan/releases/latest"><img alt="Neueste Version" src="https://img.shields.io/github/v/release/alptekinsunnetci/Portolan?label=release&color=1f5c9e"></a>
+  <a href="https://github.com/alptekinsunnetci/Portolan/actions/workflows/build.yml"><img alt="Build" src="https://github.com/alptekinsunnetci/Portolan/actions/workflows/build.yml/badge.svg?branch=main"></a>
+  <img alt="macOS 13 oder neuer" src="https://img.shields.io/badge/macOS-13%2B-0a1836?logo=apple&logoColor=white">
+  <img alt="Apple silicon und Intel" src="https://img.shields.io/badge/Apple%20silicon%20%2B%20Intel-universal-2c77c4">
+  <a href="LICENSE"><img alt="Lizenz" src="https://img.shields.io/badge/license-Apache%202.0%20%2B%20Commons%20Clause-555555"></a>
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.tr.md">Türkçe</a> · <strong>Deutsch</strong> · <a href="README.ru.md">Русский</a> · <a href="README.az.md">Azərbaycanca</a>
+</p>
 
 Ein nativer macOS-Client für **SFTP, FTP und FTPS**, mit **SSH-Terminal** und **Remotedesktop (RDP)**. Er hält mehrere Server gleichzeitig geöffnet, jeden mit eigener Übertragungswarteschlange. Außerdem bietet er einen integrierten Editor für Textdateien auf dem Server, eine automatische Ordnersynchronisierung und Ordner, die gespeicherte Verbindungen übersichtlich halten.
 
-Der Name kommt von den Portolankarten, mit denen Seefahrer im Mittelalter ihren Weg von Hafen zu Hafen fanden. Früher hieß die App macSFTPClient; siehe [Umstieg von macSFTPClient](#umstieg-von-macsftpclient).
+Der Name kommt von den Portolankarten, mit denen Seefahrer im Mittelalter ihren Weg von Hafen zu Hafen fanden; von ihnen stammt auch die Kompassrose im Symbol. Früher hieß die App macSFTPClient; siehe [Umstieg von macSFTPClient](#umstieg-von-macsftpclient).
 
 ![Hauptfenster](docs/images/main-de.png)
 
@@ -47,6 +63,8 @@ Die Windows-Ausgabe ist [netio.winSftpClient](https://github.com/alptekinsunnetc
 | ![Editor](docs/images/editor.png) | ![Synchronisierung](docs/images/sync.png) |
 | **Verbindungseinstellungen** | **Abfrage des Hauptkennworts** |
 | ![Verbindung](docs/images/connection.png) | ![Entsperren](docs/images/unlock.png) |
+| **Softwareupdate** | **Über Portolan** |
+| ![Softwareupdate](docs/images/update.png) | ![Über Portolan](docs/images/about.png) |
 
 **SSH-Terminal**: eine SSH-Verbindung mit ihrem Terminal
 
@@ -171,6 +189,8 @@ Beim Start vergleicht eine Regel zuerst die beiden Ordner und sendet, was auf de
    - **Tastaturlayout (Windows)**: standardmäßig dasselbe wie die aktuelle Eingabequelle des Mac. Tasten werden nach ihrer Position gesendet, und Windows macht daraus Zeichen; das Layout in Windows sollte deshalb zu dem passen, mit dem Sie tippen.
    - **Schnelle Grafik**: 16-Bit-Farbe und klassische Bitmaps für langsame Verbindungen. Ohne diese Option kommt das Bild in voller Farbe über die RDP-8-Grafikpipeline (RemoteFX).
 3. Beim ersten Mal wird das Zertifikat des Computers wie bei FTPS zur Bestätigung angezeigt; Windows-Computer haben meist ein selbstsigniertes.
+
+![Einstellungen einer Remotedesktopverbindung](docs/images/connection-rdp.png)
 
 In der Sitzung:
 

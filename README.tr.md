@@ -1,10 +1,26 @@
-# Portolan
+<p align="center">
+  <img src="docs/images/icon.png" width="128" height="128" alt="Portolan simgesi">
+</p>
 
-[English](README.md) · **Türkçe** · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md)
+<h1 align="center">Portolan</h1>
+
+<p align="center"><strong>SFTP · FTP · FTPS · SSH · RDP</strong></p>
+
+<p align="center">
+  <a href="https://github.com/alptekinsunnetci/Portolan/releases/latest"><img alt="Son sürüm" src="https://img.shields.io/github/v/release/alptekinsunnetci/Portolan?label=release&color=1f5c9e"></a>
+  <a href="https://github.com/alptekinsunnetci/Portolan/actions/workflows/build.yml"><img alt="Derleme" src="https://github.com/alptekinsunnetci/Portolan/actions/workflows/build.yml/badge.svg?branch=main"></a>
+  <img alt="macOS 13 ve üstü" src="https://img.shields.io/badge/macOS-13%2B-0a1836?logo=apple&logoColor=white">
+  <img alt="Apple silicon ve Intel" src="https://img.shields.io/badge/Apple%20silicon%20%2B%20Intel-universal-2c77c4">
+  <a href="LICENSE"><img alt="Lisans" src="https://img.shields.io/badge/license-Apache%202.0%20%2B%20Commons%20Clause-555555"></a>
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <strong>Türkçe</strong> · <a href="README.de.md">Deutsch</a> · <a href="README.ru.md">Русский</a> · <a href="README.az.md">Azərbaycanca</a>
+</p>
 
 macOS için yerel (native) **SFTP, FTP ve FTPS** istemcisi; **SSH terminali** ve **Uzak Masaüstü (RDP)** de içerir. Birden fazla sunucuyu aynı anda açık tutar; her birinin kendi aktarım kuyruğu vardır. Uzak metin dosyaları için yerleşik bir düzenleyici, otomatik klasör eşitleme ve kayıtlı bağlantıları düzenli tutmak için klasörler de içerir.
 
-Adını, Orta Çağ denizcilerinin limandan limana yol bulmak için kullandığı portolan haritalarından alır. Programın eski adı macSFTPClient idi; bkz. [macSFTPClient'tan geçiş](#macsftpclienttan-geçiş).
+Adını, Orta Çağ denizcilerinin limandan limana yol bulmak için kullandığı portolan haritalarından alır; simgedeki rüzgârgülü de bu haritalardan gelir. Programın eski adı macSFTPClient idi; bkz. [macSFTPClient'tan geçiş](#macsftpclienttan-geçiş).
 
 ![Ana pencere](docs/images/main-tr.png)
 
@@ -47,6 +63,8 @@ Windows sürümü: [netio.winSftpClient](https://github.com/alptekinsunnetci/win
 | ![Düzenleyici](docs/images/editor.png) | ![Eşitleme](docs/images/sync.png) |
 | **Bağlantı ayarları** | **Ana parola sorusu** |
 | ![Bağlantı](docs/images/connection.png) | ![Kilit](docs/images/unlock.png) |
+| **Yazılım güncellemesi** | **Portolan hakkında** |
+| ![Yazılım güncellemesi](docs/images/update.png) | ![Portolan hakkında](docs/images/about.png) |
 
 **SSH terminali**: terminaliyle birlikte bir SSH bağlantısı
 
@@ -171,6 +189,8 @@ Bir kural başladığında önce iki klasörü karşılaştırır ve sunucuda ek
    - **Klavye düzeni (Windows)**: varsayılan olarak Mac'te o an seçili klavye düzeniyle aynıdır. Tuşlar konumlarıyla gönderilir, karakterleri Windows üretir; bu yüzden Windows'taki düzen, yazarken kullandığınız düzenle aynı olmalıdır.
    - **Hızlı grafik**: yavaş bağlantılar için 16 bit renk ve klasik bitmap'ler. Kapalıyken görüntü, RDP 8 grafik hattı (RemoteFX) üzerinden tam renkli gelir.
 3. İlk bağlantıda bilgisayarın sertifikası, FTPS'teki gibi onaya sunulur; Windows bilgisayarlarda genellikle kendinden imzalı bir sertifika bulunur.
+
+![Uzak Masaüstü bağlantı ayarları](docs/images/connection-rdp.png)
 
 Oturumda:
 

@@ -1,10 +1,26 @@
-# Portolan
+<p align="center">
+  <img src="docs/images/icon.png" width="128" height="128" alt="Значок Portolan">
+</p>
 
-[English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · **Русский** · [Azərbaycanca](README.az.md)
+<h1 align="center">Portolan</h1>
+
+<p align="center"><strong>SFTP · FTP · FTPS · SSH · RDP</strong></p>
+
+<p align="center">
+  <a href="https://github.com/alptekinsunnetci/Portolan/releases/latest"><img alt="Последняя версия" src="https://img.shields.io/github/v/release/alptekinsunnetci/Portolan?label=release&color=1f5c9e"></a>
+  <a href="https://github.com/alptekinsunnetci/Portolan/actions/workflows/build.yml"><img alt="Сборка" src="https://github.com/alptekinsunnetci/Portolan/actions/workflows/build.yml/badge.svg?branch=main"></a>
+  <img alt="macOS 13 или новее" src="https://img.shields.io/badge/macOS-13%2B-0a1836?logo=apple&logoColor=white">
+  <img alt="Apple silicon и Intel" src="https://img.shields.io/badge/Apple%20silicon%20%2B%20Intel-universal-2c77c4">
+  <a href="LICENSE"><img alt="Лицензия" src="https://img.shields.io/badge/license-Apache%202.0%20%2B%20Commons%20Clause-555555"></a>
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.de.md">Deutsch</a> · <strong>Русский</strong> · <a href="README.az.md">Azərbaycanca</a>
+</p>
 
 Нативный клиент **SFTP, FTP и FTPS** для macOS с **терминалом SSH** и **удаленным рабочим столом (RDP)**. Держит открытыми несколько серверов одновременно, у каждого своя очередь передач. Также в нем есть встроенный редактор удаленных текстовых файлов, автоматическая синхронизация папок и папки, в которых удобно упорядочить сохраненные подключения.
 
-Название взято от портоланов — морских карт, по которым средневековые мореплаватели находили путь от гавани к гавани. Раньше программа называлась macSFTPClient; см. [Переход с macSFTPClient](#переход-с-macsftpclient).
+Название взято от портоланов — морских карт, по которым средневековые мореплаватели находили путь от гавани к гавани; оттуда же и роза ветров на значке. Раньше программа называлась macSFTPClient; см. [Переход с macSFTPClient](#переход-с-macsftpclient).
 
 ![Главное окно](docs/images/main-ru.png)
 
@@ -47,6 +63,8 @@
 | ![Редактор](docs/images/editor.png) | ![Синхронизация](docs/images/sync.png) |
 | **Настройки подключения** | **Запрос главного пароля** |
 | ![Подключение](docs/images/connection.png) | ![Разблокировка](docs/images/unlock.png) |
+| **Обновление программы** | **О программе Portolan** |
+| ![Обновление программы](docs/images/update.png) | ![О программе Portolan](docs/images/about.png) |
 
 **Терминал SSH**: подключение SSH с его терминалом
 
@@ -171,6 +189,8 @@ brew install --cask alptekinsunnetci/tap/portolan
    - **Раскладка клавиатуры (Windows)**: по умолчанию совпадает с текущим источником ввода Mac. Клавиши передаются по их положению, а символы из них получает Windows, поэтому раскладка в Windows должна совпадать с той, на которой вы печатаете.
    - **Быстрая графика**: 16-битный цвет и классические растровые изображения для медленных подключений. Без нее изображение передается в полном цвете через графический конвейер RDP 8 (RemoteFX).
 3. При первом подключении сертификат компьютера показывается для подтверждения, как у FTPS; у компьютеров Windows он обычно самоподписанный.
+
+![Настройки подключения к удаленному рабочему столу](docs/images/connection-rdp.png)
 
 В сеансе:
 
