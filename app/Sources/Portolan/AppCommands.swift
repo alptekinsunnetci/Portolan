@@ -29,6 +29,9 @@ struct AppCommands: Commands {
             Button(L("Portolan hakkında")) {
                 AppDelegate.showAbout()
             }
+            Button(L("Güncellemeleri denetle…")) {
+                Updater.shared.checkNow()
+            }
         }
 
         CommandGroup(replacing: .newItem) {

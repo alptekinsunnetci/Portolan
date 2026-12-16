@@ -34,6 +34,7 @@ The Windows edition is [netio.winSftpClient](https://github.com/alptekinsunnetci
 - **SSH terminal.** A built-in terminal: open an SSH connection that is only a terminal, or open terminals on an SFTP connection with the **Terminal** button, which reuses its login. See [SSH terminal](#ssh-terminal).
 - **Remote Desktop.** Connect to Windows computers and servers over RDP. The desktop fits the window, ⌘ works as Ctrl, and text copied on one side can be pasted on the other. See [Remote Desktop](#remote-desktop).
 - **Folders for saved connections.** Sort saved connections into folders and subfolders, by customer or project, and drag them around. See [Folders](#folders).
+- **Updates from the app.** *Check for Updates…* in the Portolan menu shows what is new and installs the new version once it has been checked; Portolan also looks for one by itself once a day. See [Updating](#updating).
 - **Automatic reconnect.** If a connection drops, the app retries after 2 s, doubling the wait up to 1 min. It does not retry after a wrong password or a rejected key.
 - **Server verification.** SSH host keys and untrusted FTPS certificates are confirmed on first use. If they change later, you get a warning and rejecting is the default.
 - **Passwords in the Keychain.** Saved passwords and key passphrases live in the macOS Keychain, never in the app's files. An optional master password encrypts the whole connection list. See [Security](#security).
@@ -80,6 +81,16 @@ Saved passwords stay in the Keychain after the app is removed; delete them first
    - in Terminal: `xattr -dr com.apple.quarantine /Applications/Portolan.app`
 
    This is needed once. A copy you [build](#building) yourself starts without it.
+
+### Updating
+
+From version 1.3 on, Portolan updates itself. **Portolan > Check for Updates…** (or the button in *Settings > General*) asks GitHub for the newest release and shows its release notes. **Update** then:
+
+1. downloads the disk image and checks it against the SHA-256 checksum published with the release (`SHA256SUMS.txt`) and the one GitHub computed when the file was uploaded;
+2. copies the app out of the image and checks its bundle identifier, its version and its code signature;
+3. asks the usual questions before quitting (transfers in progress, unsaved files), puts the new app in place of the old one and opens it again.
+
+If your account cannot write to the folder Portolan is in, macOS asks for an administrator's password. While it is open, Portolan also checks once a day by itself and shows the window when there is a new version; *Settings > General > Check for updates automatically* turns that off. The check sends GitHub nothing but your IP address and Portolan's version. Installed with Homebrew, `brew upgrade --cask portolan` works as before.
 
 ### Upgrading from macSFTPClient
 
@@ -236,6 +247,7 @@ core/syncer/               automatic folder sync
 core/textenc/              encodings and line endings for the editor
 core/config/               saved connections, their folders and master password
 core/i18n/                 translations of the core's messages
+core/update/               finds, downloads, checks and installs new versions of the app
 resources/                 Info.plist, app icon, translations of the app (i18n/*.json)
 scripts/                   build.sh, run-dev.sh
 tools/                     genstrings (translations), mkicns (icon), notices (third-party licenses), demoserver

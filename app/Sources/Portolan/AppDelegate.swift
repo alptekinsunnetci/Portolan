@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #if DEBUG
         ScreenshotTour.startIfRequested()
         #endif
+        Updater.shared.start()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -88,25 +89,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard ok else {
                 return
             }
-            let pid = ProcessInfo.processInfo.processIdentifier
-            let bundlePath = Bundle.main.bundleURL.path
-            let task = Process()
-            task.executableURL = URL(fileURLWithPath: "/bin/sh")
-            task.arguments = [
-                "-c",
-                "while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; /usr/bin/open -n \"$2\"",
-                "sh",
-                String(pid),
-                bundlePath,
-            ]
             do {
-                try task.run()
+                try AppDelegate.relaunch()
             } catch {
                 Dialogs.error(L("Hata"), error)
-                return
             }
-            AppDelegate.quitConfirmed = true
-            NSApp.terminate(nil)
         }
+    }
+
+    /// Quits without asking and opens the app bundle again once this
+    /// process has exited; then deletes the given folders (an update leaves
+    /// the old app in one). Only folders an update created are deleted.
+    static func relaunch(removing folders: [String] = []) throws {
+        let safe = folders.filter { path in
+            path.hasPrefix("/") && (path as NSString).lastPathComponent.contains("Portolan-update-")
+        }
+        let pid = ProcessInfo.processInfo.processIdentifier
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/bin/sh")
+        task.arguments = [
+            "-c",
+            "pid=$1; app=$2; shift 2; while kill -0 \"$pid\" 2>/dev/null; do sleep 0.2; done; /usr/bin/open -n \"$app\"; [ $# -eq 0 ] || /bin/rm -rf -- \"$@\"",
+            "sh",
+            String(pid),
+            Bundle.main.bundleURL.path,
+        ] + safe
+        try task.run()
+        AppDelegate.quitConfirmed = true
+        NSApp.terminate(nil)
     }
 }

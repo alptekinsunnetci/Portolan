@@ -14,7 +14,8 @@ import SwiftUI
 @MainActor
 enum ScreenshotTour {
     private static let env = ProcessInfo.processInfo.environment
-    private static var outputDir = ""
+    /// Where capture writes; the update test sets it too.
+    static var outputDir = ""
     private static let localSite = NSHomeDirectory() + "/Sites/example.com"
     private static let remoteSite = "/var/www/example.com"
 

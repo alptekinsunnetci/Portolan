@@ -34,6 +34,7 @@ Windows sürümü: [netio.winSftpClient](https://github.com/alptekinsunnetci/win
 - **SSH terminali.** Yerleşik terminal: yalnızca terminal olan bir SSH bağlantısı açın ya da bir SFTP bağlantısında **Terminal** düğmesiyle, aynı oturumu kullanarak terminal açın. Ayrıntılar: [SSH terminali](#ssh-terminali).
 - **Uzak Masaüstü.** Windows bilgisayarlara ve sunuculara RDP ile bağlanın. Masaüstü pencereye sığar, ⌘ tuşu Ctrl gibi çalışır, bir tarafta kopyalanan metin öbür tarafta yapıştırılabilir. Ayrıntılar: [Uzak Masaüstü](#uzak-masaüstü).
 - **Kayıtlı bağlantılar için klasörler.** Kayıtlı bağlantıları müşteriye ya da projeye göre klasörlere ve alt klasörlere ayırın, sürükleyerek taşıyın. Ayrıntılar: [Klasörler](#klasörler).
+- **Uygulama içinden güncelleme.** Portolan menüsündeki *Güncellemeleri denetle…* yenilikleri gösterir ve yeni sürümü denetledikten sonra kurar; Portolan günde bir kez kendisi de bakar. Ayrıntılar: [Güncelleme](#güncelleme).
 - **Otomatik yeniden bağlanma.** Bağlantı koparsa önce 2 sn sonra tekrar denenir; bekleme her seferinde ikiye katlanır ve en çok 1 dk olur. Yanlış parola ya da reddedilen anahtar durumunda yeniden denenmez.
 - **Sunucu doğrulaması.** SSH sunucu anahtarları ve güvenilmeyen FTPS sertifikaları ilk bağlantıda onaylatılır. Sonradan değişirlerse uyarı gösterilir ve varsayılan seçim reddetmektir.
 - **Parolalar Anahtar Zinciri'nde.** Kaydedilen parolalar ve anahtar parolaları macOS Anahtar Zinciri'nde tutulur, programın dosyalarına hiç yazılmaz. İsteğe bağlı ana parola, bağlantı listesinin tamamını şifreler. Ayrıntılar: [Güvenlik](#güvenlik).
@@ -80,6 +81,16 @@ Uygulama kaldırıldıktan sonra kayıtlı parolalar Anahtar Zinciri'nde kalır;
    - Terminal'de: `xattr -dr com.apple.quarantine /Applications/Portolan.app`
 
    Bu yalnızca bir kez gerekir. Kendi [derlediğiniz](#derleme) kopya bu adım olmadan açılır.
+
+### Güncelleme
+
+Portolan 1.3'ten itibaren kendini günceller. **Portolan > Güncellemeleri denetle…** (ya da *Ayarlar > Genel*'deki düğme) GitHub'daki son sürümü sorar ve sürüm notlarını gösterir. **Güncelle** düğmesi sonra:
+
+1. disk görüntüsünü indirir; sürümle birlikte yayımlanan SHA-256 özetiyle (`SHA256SUMS.txt`) ve GitHub'ın dosya yüklenirken hesapladığı özetle karşılaştırır;
+2. uygulamayı görüntüden çıkarır; paket kimliğini, sürümünü ve kod imzasını denetler;
+3. çıkmadan önceki olağan soruları sorar (süren aktarımlar, kaydedilmemiş dosyalar), yeni uygulamayı eskisinin yerine koyar ve yeniden açar.
+
+Hesabınız Portolan'ın bulunduğu klasöre yazamıyorsa macOS bir yöneticinin parolasını sorar. Portolan açıkken günde bir kez kendisi de denetler ve yeni sürüm varsa pencereyi gösterir; *Ayarlar > Genel > Güncellemeleri kendiliğinden denetle* bunu kapatır. Denetim sırasında GitHub'a IP adresiniz ve Portolan'ın sürümü dışında bir şey gitmez. Homebrew ile kurduysanız `brew upgrade --cask portolan` eskisi gibi çalışır.
 
 ### macSFTPClient'tan geçiş
 
@@ -236,6 +247,7 @@ core/syncer/               otomatik klasör eşitleme
 core/textenc/              düzenleyici için kodlama ve satır sonları
 core/config/               kayıtlı bağlantılar, klasörleri ve ana parola
 core/i18n/                 çekirdek mesajlarının çevirileri
+core/update/               uygulamanın yeni sürümlerini bulur, indirir, denetler ve kurar
 resources/                 Info.plist, uygulama simgesi, uygulama çevirileri (i18n/*.json)
 scripts/                   build.sh, run-dev.sh
 tools/                     genstrings (çeviriler), mkicns (simge), notices (üçüncü taraf lisansları), demoserver

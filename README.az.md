@@ -34,6 +34,7 @@ Windows versiyası: [netio.winSftpClient](https://github.com/alptekinsunnetci/wi
 - **SSH terminalı.** Daxili terminal: yalnız terminal olan SSH bağlantısı açın və ya SFTP bağlantısında **Terminal** düyməsi ilə, eyni girişdən istifadə edərək terminal açın. Bax: [SSH terminalı](#ssh-terminalı).
 - **Uzaq Masaüstü.** Windows kompüterlərinə və serverlərinə RDP ilə qoşulun. Masaüstü pəncərəyə sığır, ⌘ Ctrl kimi işləyir, bir tərəfdə kopyalanan mətn digər tərəfdə yapışdırıla bilər. Bax: [Uzaq Masaüstü](#uzaq-masaüstü).
 - **Saxlanmış bağlantılar üçün qovluqlar.** Saxlanmış bağlantıları müştəriyə və ya layihəyə görə qovluqlara və alt qovluqlara ayırın, sürükləyərək köçürün. Bax: [Qovluqlar](#qovluqlar).
+- **Proqramın içindən yeniləmə.** Portolan menyusundakı *Yeniləmələri yoxla…* yenilikləri göstərir və yeni versiyanı yoxladıqdan sonra quraşdırır; Portolan gündə bir dəfə özü də yoxlayır. Bax: [Yeniləmə](#yeniləmə).
 - **Avtomatik yenidən qoşulma.** Bağlantı qırılarsa, proqram 2 san. sonra yenidən cəhd edir; gözləmə müddəti hər dəfə iki qat artır, ən çoxu 1 dəq. olur. Yanlış paroldan və ya rədd edilmiş açardan sonra yenidən cəhd edilmir.
 - **Serverin yoxlanılması.** SSH server açarları və etibarlı olmayan FTPS sertifikatları ilk istifadədə təsdiq üçün göstərilir. Sonradan dəyişsələr, xəbərdarlıq görünür və standart seçim "Rədd et" olur.
 - **Parollar Açar zəncirində.** Saxlanmış parollar və açar parolları macOS Açar zəncirində (Keychain) saxlanılır, proqramın fayllarına heç vaxt yazılmır. İstəyə bağlı əsas parol bütün bağlantı siyahısını şifrələyir. Bax: [Təhlükəsizlik](#təhlükəsizlik).
@@ -80,6 +81,16 @@ Proqram silindikdən sonra saxlanmış parollar Açar zəncirində qalır; əvv�
    - Terminal-da: `xattr -dr com.apple.quarantine /Applications/Portolan.app`
 
    Bu yalnız bir dəfə lazımdır. Özünüz [kompilyasiya etdiyiniz](#kompilyasiya) nüsxə bu addım olmadan açılır.
+
+### Yeniləmə
+
+Portolan 1.3 versiyasından başlayaraq özünü yeniləyir. **Portolan > Yeniləmələri yoxla…** (və ya *Parametrlər > Ümumi* bölməsindəki düymə) GitHub-dan ən yeni buraxılışı soruşur və onun buraxılış qeydlərini göstərir. Sonra **Yenilə** düyməsi:
+
+1. disk təsvirini endirir və onu buraxılışla birlikdə dərc edilən SHA-256 yoxlama cəmi (`SHA256SUMS.txt`) və GitHub-ın fayl yüklənərkən hesabladığı yoxlama cəmi ilə müqayisə edir;
+2. tətbiqi təsvirdən çıxarır, onun paket identifikatorunu, versiyasını və kod imzasını yoxlayır;
+3. çıxışdan əvvəl adi sualları verir (davam edən ötürmələr, yadda saxlanmamış fayllar), yeni tətbiqi köhnəsinin yerinə qoyur və yenidən açır.
+
+Hesabınız Portolan-ın olduğu qovluğa yaza bilmirsə, macOS administrator parolunu soruşur. Portolan açıq olduqda gündə bir dəfə özü də yoxlayır və yeni versiya varsa pəncərəni göstərir; *Parametrlər > Ümumi > Yeniləmələri avtomatik yoxla* bunu söndürür. Yoxlama zamanı GitHub-a IP ünvanınız və Portolan-ın versiyasından başqa heç nə getmir. Homebrew ilə quraşdırmısınızsa, `brew upgrade --cask portolan` əvvəlki kimi işləyir.
 
 ### macSFTPClient-dən keçid
 
@@ -236,6 +247,7 @@ core/syncer/               avtomatik qovluq sinxronlaşdırması
 core/textenc/              redaktor üçün kodlaşdırmalar və sətir sonları
 core/config/               saxlanmış bağlantılar, onların qovluqları və əsas parol
 core/i18n/                 nüvə mesajlarının tərcümələri
+core/update/               tətbiqin yeni versiyalarını tapır, endirir, yoxlayır və quraşdırır
 resources/                 Info.plist, proqram ikonu, proqramın tərcümələri (i18n/*.json)
 scripts/                   build.sh, run-dev.sh
 tools/                     genstrings (tərcümələr), mkicns (ikon), notices (üçüncü tərəf lisenziyaları), demoserver

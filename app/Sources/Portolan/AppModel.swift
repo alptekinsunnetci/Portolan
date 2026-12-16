@@ -183,6 +183,10 @@ final class AppModel: ObservableObject {
                 if let s = session(coreID: event.sessionID) {
                     s.handle(event)
                 }
+            case EventType.update:
+                if let progress = event.update {
+                    Updater.shared.handle(progress)
+                }
             default:
                 break // unknown event types are ignored
             }

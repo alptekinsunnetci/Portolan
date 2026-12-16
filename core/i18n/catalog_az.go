@@ -283,4 +283,31 @@ var catalogAZ = map[string]string{
 	"Oturum kapatıldı (kullanıcı oturumu kapattı).":           "Seans bitdi (istifadəçi sistemdən çıxdı).",
 	"Sunucu oturumu bir hatayla sonlandırdı (kod %#x).":       "Server seansı xəta ilə bitirdi (kod %#x).",
 	"Sunucu oturumu sonlandırdı (kod %#x).":                   "Server seansı bitirdi (kod %#x).",
+
+	// core/update/update.go
+	"GitHub'da yayımlanmış bir sürüm bulunamadı.":                               "GitHub-da dərc edilmiş buraxılış tapılmadı.",
+	"GitHub'ın istek sınırı doldu; bir saat kadar sonra yeniden deneyin.":       "GitHub-ın sorğu limiti dolub; təxminən bir saatdan sonra yenidən cəhd edin.",
+	"Son sürümde Portolan'ın disk görüntüsü (.dmg) yok.":                        "Son buraxılışda Portolan-ın disk təsviri (.dmg) yoxdur.",
+	"Son sürümde disk görüntüsünün SHA-256 özeti yok; güncelleme doğrulanamaz.": "Son buraxılışda disk təsvirinin SHA-256 yoxlama cəmi yoxdur, buna görə yeniləmə yoxlana bilməz.",
+	"İndirilen disk görüntüsü bozuk: SHA-256 özeti tutmuyor.":                   "Endirilən disk təsviri zədələnib: SHA-256 yoxlama cəmi uyğun gəlmir.",
+	"İndirme durdu: bir dakikadır veri gelmiyor.":                               "Endirmə dayandı: bir dəqiqədir məlumat gəlmir.",
+	"Bu sürüm, kullandığınız sürümden yeni değil.":                              "Bu versiya istifadə etdiyiniz versiyadan yeni deyil.",
+	"Portolan geçici bir konumdan çalışıyor (macOS bunu indirilen uygulamalar için yapar). Portolan'ı Uygulamalar klasörüne taşıyıp oradan açın, sonra yeniden deneyin.": "Portolan müvəqqəti yerdən işləyir (macOS endirilən tətbiqlərlə belə edir). Portolan-ı Proqramlar (Applications) qovluğuna köçürüb oradan açın, sonra yenidən cəhd edin.",
+	"Portolan salt okunur bir diskten çalışıyor. Portolan'ı Uygulamalar klasörüne kopyalayıp oradan açın, sonra yeniden deneyin.":                                        "Portolan yalnız oxunan diskdən işləyir. Portolan-ı Proqramlar (Applications) qovluğuna kopyalayıb oradan açın, sonra yenidən cəhd edin.",
+	"Disk görüntüsünde Portolan.app bulunamadı.": "Disk təsvirində Portolan.app tapılmadı.",
+
+	// core/update/install.go
+	"Yeni sürüm hazırlanamadı: %v":                                            "Yeni versiya hazırlana bilmədi: %v",
+	"Disk görüntüsü açılamadı: %v":                                            "Disk təsviri açıla bilmədi: %v",
+	"İndirilen uygulama doğrulanamadı: %v":                                    "Endirilən tətbiq yoxlana bilmədi: %v",
+	"Yeni sürüm kurulamadı: %v":                                               "Yeni versiya quraşdırıla bilmədi: %v",
+	"Portolan güncellemesini kurmak için bir yöneticinin parolası gerekiyor.": "Portolan yeniləməsini quraşdırmaq üçün administrator parolu lazımdır.",
+
+	// core/bridge/update.go
+	"Güncellemeler denetlenemedi: %v":           "Yeniləmələr yoxlana bilmədi: %v",
+	"Güncelleme zaten indiriliyor.":             "Yeniləmə artıq endirilir.",
+	"Güncelleme indirilemedi: %v":               "Yeniləmə endirilə bilmədi: %v",
+	"İndiriliyor: %s / %s":                      "Endirilir: %s / %s",
+	"Yeni sürüm doğrulanıyor ve hazırlanıyor…":  "Yeni versiya yoxlanılır və hazırlanır…",
+	"Önce güncellemenin indirilmesi gerekiyor.": "Əvvəlcə yeniləmə endirilməlidir.",
 }

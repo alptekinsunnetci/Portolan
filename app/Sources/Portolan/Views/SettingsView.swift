@@ -42,6 +42,7 @@ struct GeneralSettingsView: View {
             } header: {
                 Text(L("Dil"))
             }
+            UpdateSettingsSection()
             Section {
                 Text(L("Aktarımlar her oturumun kendi kuyruğunda yapılır; bağlantı koparsa kaldığı yerden sürdürülür. Program kapanırken bekleyen aktarımlar iptal edilir."))
                     .font(.callout)
@@ -62,7 +63,7 @@ struct GeneralSettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(height: 420)
+        .frame(height: 560)
         .onChange(of: languageID) { newValue in
             applyLanguage(newValue)
         }
@@ -84,6 +85,41 @@ struct GeneralSettingsView: View {
             if restart {
                 AppDelegate.restart()
             }
+        }
+    }
+}
+
+// MARK: - Updates
+
+@MainActor
+struct UpdateSettingsSection: View {
+    @ObservedObject private var updater: Updater
+
+    init() {
+        _updater = ObservedObject(wrappedValue: Updater.shared)
+    }
+
+    var body: some View {
+        Section {
+            HStack {
+                Text(L("Kullandığınız sürüm: %@", AppDelegate.appVersion))
+                Spacer()
+                Button(L("Güncellemeleri denetle…")) {
+                    updater.checkNow()
+                }
+            }
+            Toggle(L("Güncellemeleri kendiliğinden denetle"), isOn: $updater.automaticChecks)
+            Text(L("Portolan açıkken günde bir kez GitHub'da yeni sürüm olup olmadığına bakar; bu sırada GitHub'a IP adresiniz ve Portolan'ın sürümü dışında bir şey gitmez. Yeni sürüm, siz onaylarsanız indirilir; SHA-256 özeti ve imzası denetlendikten sonra kurulur."))
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if let last = updater.lastCheck {
+                Text(L("Son denetim: %@", DateFormatter.localizedString(from: last, dateStyle: .medium, timeStyle: .short)))
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+        } header: {
+            Text(L("Güncellemeler"))
         }
     }
 }

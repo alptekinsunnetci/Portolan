@@ -122,6 +122,7 @@ enum EventType {
     static let terminalClosed = "terminalClosed"
     static let rdpFrame = "rdpFrame"
     static let rdpClipboard = "rdpClipboard"
+    static let update = "update"
 }
 
 /// Shortest master password accepted (MinMasterPassword in api.go).
@@ -1181,6 +1182,114 @@ struct TerminalEvent: Decodable {
     }
 }
 
+// MARK: - Update
+
+/// The newest release (update.check).
+struct UpdateInfo: Decodable {
+    var currentVersion: String
+    var latestVersion: String
+    var available: Bool
+    /// Plain text with inline Markdown (bold, code, links).
+    var notes: String
+    var pageURL: String
+    var publishedAt: Int64
+    var size: Int64
+    var sizeText: String
+
+    enum CodingKeys: String, CodingKey {
+        case currentVersion = "currentVersion"
+        case latestVersion = "latestVersion"
+        case available = "available"
+        case notes = "notes"
+        case pageURL = "pageUrl"
+        case publishedAt = "publishedAt"
+        case size = "size"
+        case sizeText = "sizeText"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        currentVersion = try c.decodeIfPresent(String.self, forKey: .currentVersion) ?? ""
+        latestVersion = try c.decodeIfPresent(String.self, forKey: .latestVersion) ?? ""
+        available = try c.decodeIfPresent(Bool.self, forKey: .available) ?? false
+        notes = try c.decodeIfPresent(String.self, forKey: .notes) ?? ""
+        pageURL = try c.decodeIfPresent(String.self, forKey: .pageURL) ?? ""
+        publishedAt = try c.decodeIfPresent(Int64.self, forKey: .publishedAt) ?? 0
+        size = try c.decodeIfPresent(Int64.self, forKey: .size) ?? 0
+        sizeText = try c.decodeIfPresent(String.self, forKey: .sizeText) ?? ""
+    }
+}
+
+struct UpdateAppParams: Encodable {
+    /// The running app bundle.
+    var appPath: String
+    enum CodingKeys: String, CodingKey { case appPath = "appPath" }
+}
+
+/// A downloaded and checked update (update.download).
+struct UpdateReady: Decodable {
+    var version: String
+    var needsAdmin: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case version = "version"
+        case needsAdmin = "needsAdmin"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        version = try c.decodeIfPresent(String.self, forKey: .version) ?? ""
+        needsAdmin = try c.decodeIfPresent(Bool.self, forKey: .needsAdmin) ?? false
+    }
+}
+
+/// The new version is in place (update.install).
+struct UpdateInstalled: Decodable {
+    var version: String
+    /// Folders to delete once this process has exited.
+    var cleanup: [String]
+
+    enum CodingKeys: String, CodingKey {
+        case version = "version"
+        case cleanup = "cleanup"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        version = try c.decodeIfPresent(String.self, forKey: .version) ?? ""
+        cleanup = try c.decodeIfPresent([String].self, forKey: .cleanup) ?? []
+    }
+}
+
+/// Phases of UpdateProgress.
+enum UpdatePhase {
+    static let downloading = "downloading"
+    static let preparing = "preparing"
+}
+
+/// Progress of update.download ("update" events).
+struct UpdateProgress: Decodable, Equatable {
+    var phase: String
+    var done: Int64
+    var total: Int64
+    var text: String
+
+    enum CodingKeys: String, CodingKey {
+        case phase = "phase"
+        case done = "done"
+        case total = "total"
+        case text = "text"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        phase = try c.decodeIfPresent(String.self, forKey: .phase) ?? ""
+        done = try c.decodeIfPresent(Int64.self, forKey: .done) ?? 0
+        total = try c.decodeIfPresent(Int64.self, forKey: .total) ?? 0
+        text = try c.decodeIfPresent(String.self, forKey: .text) ?? ""
+    }
+}
+
 struct CoreEvent: Decodable {
     var type: String
     var sessionID: String
@@ -1194,6 +1303,7 @@ struct CoreEvent: Decodable {
     var terminal: TerminalEvent?
     /// rdpClipboard: text copied on the remote desktop.
     var text: String
+    var update: UpdateProgress?
 
     enum CodingKeys: String, CodingKey {
         case type = "type"
@@ -1207,6 +1317,7 @@ struct CoreEvent: Decodable {
         case path = "path"
         case terminal = "terminal"
         case text = "text"
+        case update = "update"
     }
 
     init(from decoder: Decoder) throws {
@@ -1222,5 +1333,6 @@ struct CoreEvent: Decodable {
         path = ((try? c.decodeIfPresent(String.self, forKey: .path)) ?? nil) ?? ""
         terminal = (try? c.decodeIfPresent(TerminalEvent.self, forKey: .terminal)) ?? nil
         text = ((try? c.decodeIfPresent(String.self, forKey: .text)) ?? nil) ?? ""
+        update = (try? c.decodeIfPresent(UpdateProgress.self, forKey: .update)) ?? nil
     }
 }

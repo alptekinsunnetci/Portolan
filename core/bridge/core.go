@@ -37,6 +37,8 @@ type Core struct {
 	down     bool
 
 	nextJobID atomic.Int64
+
+	upd updater // the app's own update
 }
 
 // NewCore sets the data folder and language and loads the saved
@@ -271,6 +273,12 @@ func init() {
 
 		MethodRDPInput:     handler((*Core).rdpInput),
 		MethodRDPClipboard: handler((*Core).rdpClipboardSet),
+
+		MethodUpdateCheck:    handler((*Core).updateCheck),
+		MethodUpdateDownload: handler((*Core).updateDownload),
+		MethodUpdateCancel:   handler((*Core).updateCancel),
+		MethodUpdateInstall:  handler((*Core).updateInstall),
+		MethodUpdateCleanup:  handler((*Core).updateCleanup),
 	}
 }
 

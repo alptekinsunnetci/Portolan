@@ -283,4 +283,31 @@ var catalogRU = map[string]string{
 	"Oturum kapatıldı (kullanıcı oturumu kapattı).":           "Сеанс завершен (пользователь вышел из системы).",
 	"Sunucu oturumu bir hatayla sonlandırdı (kod %#x).":       "Сервер завершил сеанс с ошибкой (код %#x).",
 	"Sunucu oturumu sonlandırdı (kod %#x).":                   "Сервер завершил сеанс (код %#x).",
+
+	// core/update/update.go
+	"GitHub'da yayımlanmış bir sürüm bulunamadı.":                               "На GitHub не найдено ни одного опубликованного выпуска.",
+	"GitHub'ın istek sınırı doldu; bir saat kadar sonra yeniden deneyin.":       "Достигнут лимит запросов GitHub; повторите попытку примерно через час.",
+	"Son sürümde Portolan'ın disk görüntüsü (.dmg) yok.":                        "В последнем выпуске нет образа диска Portolan (.dmg).",
+	"Son sürümde disk görüntüsünün SHA-256 özeti yok; güncelleme doğrulanamaz.": "Для образа диска последнего выпуска нет контрольной суммы SHA-256, поэтому обновление нельзя проверить.",
+	"İndirilen disk görüntüsü bozuk: SHA-256 özeti tutmuyor.":                   "Скачанный образ диска повреждён: контрольная сумма SHA-256 не совпадает.",
+	"İndirme durdu: bir dakikadır veri gelmiyor.":                               "Скачивание остановилось: данные не поступают уже минуту.",
+	"Bu sürüm, kullandığınız sürümden yeni değil.":                              "Эта версия не новее той, которую вы используете.",
+	"Portolan geçici bir konumdan çalışıyor (macOS bunu indirilen uygulamalar için yapar). Portolan'ı Uygulamalar klasörüne taşıyıp oradan açın, sonra yeniden deneyin.": "Portolan запущен из временного расположения (macOS так поступает со скачанными приложениями). Переместите Portolan в папку «Программы», откройте его оттуда и повторите попытку.",
+	"Portolan salt okunur bir diskten çalışıyor. Portolan'ı Uygulamalar klasörüne kopyalayıp oradan açın, sonra yeniden deneyin.":                                        "Portolan запущен с диска, доступного только для чтения. Скопируйте Portolan в папку «Программы», откройте его оттуда и повторите попытку.",
+	"Disk görüntüsünde Portolan.app bulunamadı.": "В образе диска не найден Portolan.app.",
+
+	// core/update/install.go
+	"Yeni sürüm hazırlanamadı: %v":                                            "Не удалось подготовить новую версию: %v",
+	"Disk görüntüsü açılamadı: %v":                                            "Не удалось открыть образ диска: %v",
+	"İndirilen uygulama doğrulanamadı: %v":                                    "Не удалось проверить скачанное приложение: %v",
+	"Yeni sürüm kurulamadı: %v":                                               "Не удалось установить новую версию: %v",
+	"Portolan güncellemesini kurmak için bir yöneticinin parolası gerekiyor.": "Для установки обновления Portolan нужен пароль администратора.",
+
+	// core/bridge/update.go
+	"Güncellemeler denetlenemedi: %v":           "Не удалось проверить наличие обновлений: %v",
+	"Güncelleme zaten indiriliyor.":             "Обновление уже скачивается.",
+	"Güncelleme indirilemedi: %v":               "Не удалось скачать обновление: %v",
+	"İndiriliyor: %s / %s":                      "Скачивание: %s / %s",
+	"Yeni sürüm doğrulanıyor ve hazırlanıyor…":  "Проверка и подготовка новой версии…",
+	"Önce güncellemenin indirilmesi gerekiyor.": "Сначала нужно скачать обновление.",
 }

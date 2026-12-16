@@ -283,4 +283,31 @@ var catalogEN = map[string]string{
 	"Oturum kapatıldı (kullanıcı oturumu kapattı).":           "The session ended (the user logged off).",
 	"Sunucu oturumu bir hatayla sonlandırdı (kod %#x).":       "The server ended the session with an error (code %#x).",
 	"Sunucu oturumu sonlandırdı (kod %#x).":                   "The server ended the session (code %#x).",
+
+	// core/update/update.go
+	"GitHub'da yayımlanmış bir sürüm bulunamadı.":                               "No published release was found on GitHub.",
+	"GitHub'ın istek sınırı doldu; bir saat kadar sonra yeniden deneyin.":       "GitHub's request limit has been reached; try again in about an hour.",
+	"Son sürümde Portolan'ın disk görüntüsü (.dmg) yok.":                        "The latest release has no Portolan disk image (.dmg).",
+	"Son sürümde disk görüntüsünün SHA-256 özeti yok; güncelleme doğrulanamaz.": "The latest release has no SHA-256 checksum for its disk image, so the update cannot be verified.",
+	"İndirilen disk görüntüsü bozuk: SHA-256 özeti tutmuyor.":                   "The downloaded disk image is damaged: its SHA-256 checksum does not match.",
+	"İndirme durdu: bir dakikadır veri gelmiyor.":                               "The download stalled: no data has arrived for a minute.",
+	"Bu sürüm, kullandığınız sürümden yeni değil.":                              "This version is not newer than the one you are using.",
+	"Portolan geçici bir konumdan çalışıyor (macOS bunu indirilen uygulamalar için yapar). Portolan'ı Uygulamalar klasörüne taşıyıp oradan açın, sonra yeniden deneyin.": "Portolan is running from a temporary location (macOS does this with downloaded apps). Move Portolan to the Applications folder, open it from there, and try again.",
+	"Portolan salt okunur bir diskten çalışıyor. Portolan'ı Uygulamalar klasörüne kopyalayıp oradan açın, sonra yeniden deneyin.":                                        "Portolan is running from a read-only disk. Copy Portolan to the Applications folder, open it from there, and try again.",
+	"Disk görüntüsünde Portolan.app bulunamadı.": "Portolan.app was not found in the disk image.",
+
+	// core/update/install.go
+	"Yeni sürüm hazırlanamadı: %v":                                            "Could not prepare the new version: %v",
+	"Disk görüntüsü açılamadı: %v":                                            "Could not open the disk image: %v",
+	"İndirilen uygulama doğrulanamadı: %v":                                    "Could not verify the downloaded app: %v",
+	"Yeni sürüm kurulamadı: %v":                                               "Could not install the new version: %v",
+	"Portolan güncellemesini kurmak için bir yöneticinin parolası gerekiyor.": "Installing the Portolan update needs an administrator's password.",
+
+	// core/bridge/update.go
+	"Güncellemeler denetlenemedi: %v":           "Could not check for updates: %v",
+	"Güncelleme zaten indiriliyor.":             "The update is already being downloaded.",
+	"Güncelleme indirilemedi: %v":               "Could not download the update: %v",
+	"İndiriliyor: %s / %s":                      "Downloading: %s / %s",
+	"Yeni sürüm doğrulanıyor ve hazırlanıyor…":  "Verifying and preparing the new version…",
+	"Önce güncellemenin indirilmesi gerekiyor.": "The update has to be downloaded first.",
 }

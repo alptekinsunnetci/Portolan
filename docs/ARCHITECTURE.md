@@ -30,6 +30,7 @@ core/syncer/      automatic folder sync (polling watcher)
 core/textenc/     encoding and line ending detection for the editor
 core/config/      saved connections and their folders, optional master password (Argon2id + AES-256-GCM)
 core/i18n/        translations of the core's texts (catalog_*.go)
+core/update/      finds, downloads, checks and installs new versions of the app
 app/Package.swift Swift package; links build/core/libmsccore.a
 app/Sources/Portolan/  the SwiftUI app
 resources/        Info.plist template, AppIcon.icns, translations of the app's texts (i18n/*.json)
@@ -165,6 +166,44 @@ are remembered in the app's preferences.
   shows the unlock screen first.
 - The data folder `~/Library/Application Support/Portolan` is created
   with mode 0700. Host names in `known_hosts` / `known_certs` are hashed.
+
+## Updates
+
+`core/update` and the `update.*` methods of the bridge update the app;
+`Update/Updater.swift` drives the steps and `Update/UpdateWindow.swift` shows
+them.
+
+1. `update.check` reads `releases/latest` of the GitHub API (unauthenticated,
+   with a `Portolan/<version>` User-Agent) and compares the tag with
+   `appinfo.Version`. The release notes are flattened to text with inline
+   Markdown for the window.
+2. `update.download` downloads the disk image (only from the repository's
+   release downloads, over HTTPS, at most 512 MB, stopping after 60 s
+   without data) and checks its SHA-256 against `SHA256SUMS.txt` of the
+   release and against GitHub's own `digest` of the asset; one of them must
+   be there and both must agree. It mounts the image with `hdiutil`
+   (read-only, hidden), copies `Portolan.app` with `ditto` into a staging
+   folder `.Portolan-update-*` next to the running app (or into a temporary
+   folder when that folder is not writable), and checks the copy: bundle
+   identifier, version, `codesign --verify --deep --strict` and, should the
+   running app ever carry a Developer ID, the same team identifier. Progress
+   comes as `update` events.
+3. `update.install` renames the running app into the staging folder and the
+   new one into its place, putting the old one back if the second rename
+   fails. When the folder or the app is not writable, the two moves run as
+   root through `osascript … with administrator privileges`.
+4. Swift quits after the usual questions, and a small shell waits for the
+   process to end, opens the app again with `open -n` and deletes the
+   staging folder. `update.cleanup` at start-up removes what an update that
+   was downloaded but never installed left behind.
+
+The app is ad-hoc signed and not notarized, so trust rests on HTTPS to
+GitHub and the published checksums: the same as for the Homebrew cask, whose
+checksum also lives on GitHub. Files the core downloads get no quarantine
+flag, so the new version opens without a Gatekeeper prompt, as after
+`brew install`. `.github/workflows/update-test.yml` builds a debug app
+numbered 1.1.9 that updates itself from the real newest release without a
+click (`PORTOLAN_UPDATE_TEST`), and checks the result.
 
 ## Former name
 

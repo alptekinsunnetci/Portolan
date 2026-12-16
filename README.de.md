@@ -34,6 +34,7 @@ Die Windows-Ausgabe ist [netio.winSftpClient](https://github.com/alptekinsunnetc
 - **SSH-Terminal.** Ein integriertes Terminal: Öffnen Sie eine SSH-Verbindung, die nur ein Terminal ist, oder öffnen Sie in einer SFTP-Verbindung Terminals über die Schaltfläche **Terminal**, die deren Anmeldung mitbenutzt. Siehe [SSH-Terminal](#ssh-terminal).
 - **Remotedesktop.** Verbinden Sie sich per RDP mit Windows-Computern und -Servern. Der Desktop passt sich dem Fenster an, ⌘ wirkt wie Strg, und auf einer Seite kopierter Text lässt sich auf der anderen einsetzen. Siehe [Remotedesktop](#remotedesktop).
 - **Ordner für gespeicherte Verbindungen.** Ordnen Sie gespeicherte Verbindungen nach Kunde oder Projekt in Ordner und Unterordner ein, und verschieben Sie sie per Drag & Drop. Siehe [Ordner](#ordner).
+- **Updates aus der App.** *Nach Updates suchen…* im Menü „Portolan“ zeigt die Neuerungen und installiert die neue Version, nachdem sie überprüft wurde; Portolan sucht außerdem einmal am Tag von selbst. Siehe [Aktualisieren](#aktualisieren).
 - **Automatische Wiederverbindung.** Bricht eine Verbindung ab, versucht die App es nach 2 s erneut und verdoppelt die Wartezeit jedes Mal, bis höchstens 1 min. Nach einem falschen Kennwort oder einem abgelehnten Schlüssel gibt es keinen neuen Versuch.
 - **Serverüberprüfung.** SSH-Hostschlüssel und nicht vertrauenswürdige FTPS-Zertifikate werden bei der ersten Verwendung bestätigt. Ändern sie sich später, erscheint eine Warnung, und standardmäßig ist „Ablehnen“ ausgewählt.
 - **Kennwörter im Schlüsselbund.** Gespeicherte Kennwörter und Passphrasen liegen im macOS-Schlüsselbund, nie in den Dateien der App. Ein optionales Hauptkennwort verschlüsselt die gesamte Verbindungsliste. Siehe [Sicherheit](#sicherheit).
@@ -80,6 +81,16 @@ Gespeicherte Kennwörter bleiben nach dem Entfernen der App im Schlüsselbund. L
    - im Terminal: `xattr -dr com.apple.quarantine /Applications/Portolan.app`
 
    Das ist nur einmal nötig. Eine Kopie, die Sie selbst [kompilieren](#kompilieren), startet ohne diesen Schritt.
+
+### Aktualisieren
+
+Ab Version 1.3 aktualisiert sich Portolan selbst. **Portolan > Nach Updates suchen…** (oder die Schaltfläche in *Einstellungen > Allgemein*) fragt GitHub nach der neuesten Version und zeigt ihre Versionshinweise. **Aktualisieren** dann:
+
+1. lädt das Disk-Image herunter und vergleicht es mit der SHA-256-Prüfsumme, die mit der Version veröffentlicht wurde (`SHA256SUMS.txt`), und mit der, die GitHub beim Hochladen der Datei berechnet hat;
+2. kopiert die App aus dem Image und prüft ihre Bundle-ID, ihre Version und ihre Codesignatur;
+3. stellt vor dem Beenden die üblichen Fragen (laufende Übertragungen, ungesicherte Dateien), setzt die neue App an die Stelle der alten und öffnet sie wieder.
+
+Kann Ihr Benutzerkonto nicht in den Ordner schreiben, in dem Portolan liegt, fragt macOS nach dem Kennwort eines Administrators. Solange Portolan geöffnet ist, sucht es außerdem einmal am Tag von selbst und zeigt das Fenster, wenn es eine neue Version gibt; *Einstellungen > Allgemein > Automatisch nach Updates suchen* schaltet das ab. GitHub erhält dabei nur Ihre IP-Adresse und die Version von Portolan. Mit Homebrew installiert funktioniert `brew upgrade --cask portolan` wie bisher.
 
 ### Umstieg von macSFTPClient
 
@@ -236,6 +247,7 @@ core/syncer/               automatische Ordnersynchronisierung
 core/textenc/              Codierungen und Zeilenenden für den Editor
 core/config/               gespeicherte Verbindungen, ihre Ordner und Hauptkennwort
 core/i18n/                 Übersetzungen der Meldungen des Kerns
+core/update/               findet, lädt, prüft und installiert neue Versionen der App
 resources/                 Info.plist, App-Symbol, Übersetzungen der App (i18n/*.json)
 scripts/                   build.sh, run-dev.sh
 tools/                     genstrings (Übersetzungen), mkicns (Symbol), notices (Lizenzen von Drittanbietern), demoserver

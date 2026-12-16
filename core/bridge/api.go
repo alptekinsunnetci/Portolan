@@ -242,6 +242,28 @@ const (
 	// "rdpFrame" event.
 	MethodRDPInput     = "rdp.input"
 	MethodRDPClipboard = "rdp.clipboard"
+
+	// update.check     -> UpdateInfo: asks GitHub for the newest release.
+	// update.download  UpdateAppParams -> UpdateReady: downloads the release
+	//                  found by the last update.check, checks its SHA-256,
+	//                  copies the app out of the disk image next to AppPath
+	//                  and checks the copy (bundle identifier, version, code
+	//                  signature). Blocks; "update" events report progress.
+	//                  update.cancel stops it (ErrCodeCanceled).
+	// update.cancel    -> Empty
+	// update.install   UpdateAppParams -> UpdateInstalled: replaces the app at
+	//                  AppPath with the downloaded one (asking for an
+	//                  administrator's password if its folder is not
+	//                  writable; canceling that gives ErrCodeCanceled). Swift
+	//                  then quits, deletes UpdateInstalled.Cleanup and opens
+	//                  the app again.
+	// update.cleanup   UpdateAppParams -> Empty: deletes what earlier updates
+	//                  left behind (call it at start-up).
+	MethodUpdateCheck    = "update.check"
+	MethodUpdateDownload = "update.download"
+	MethodUpdateCancel   = "update.cancel"
+	MethodUpdateInstall  = "update.install"
+	MethodUpdateCleanup  = "update.cleanup"
 )
 
 // MinMasterPassword is the shortest master password accepted (in characters).
@@ -750,20 +772,70 @@ const (
 	// "rdpClipboard": Text was copied on the remote desktop of SessionID;
 	// Swift puts it on the Mac clipboard.
 	EventRDPClipboard = "rdpClipboard"
+	// "update": Update is set: the progress of update.download. Events not
+	// yet fetched merge into the newest.
+	EventUpdate = "update"
 )
 
 type Event struct {
-	Type      string         `json:"type"`
-	SessionID string         `json:"sessionId,omitempty"`
-	Session   *SessionState  `json:"session,omitempty"`
-	Prompt    *Prompt        `json:"prompt,omitempty"`
-	PromptID  string         `json:"promptId,omitempty"`
-	Jobs      []Job          `json:"jobs,omitempty"`
-	Rules     []RuleStatus   `json:"rules,omitempty"`
-	Log       *LogLine       `json:"log,omitempty"`
-	Path      string         `json:"path,omitempty"`
-	Terminal  *TerminalEvent `json:"terminal,omitempty"`
-	Text      string         `json:"text,omitempty"` // rdpClipboard
+	Type      string          `json:"type"`
+	SessionID string          `json:"sessionId,omitempty"`
+	Session   *SessionState   `json:"session,omitempty"`
+	Prompt    *Prompt         `json:"prompt,omitempty"`
+	PromptID  string          `json:"promptId,omitempty"`
+	Jobs      []Job           `json:"jobs,omitempty"`
+	Rules     []RuleStatus    `json:"rules,omitempty"`
+	Log       *LogLine        `json:"log,omitempty"`
+	Path      string          `json:"path,omitempty"`
+	Terminal  *TerminalEvent  `json:"terminal,omitempty"`
+	Text      string          `json:"text,omitempty"` // rdpClipboard
+	Update    *UpdateProgress `json:"update,omitempty"`
+}
+
+// ---------------------------------------------------------------- update
+
+type UpdateInfo struct {
+	CurrentVersion string `json:"currentVersion"` // "1.2.0"
+	LatestVersion  string `json:"latestVersion"`  // "1.3.0"
+	Available      bool   `json:"available"`      // LatestVersion is newer
+	// Notes are the release notes as plain text that may hold inline
+	// Markdown (bold, code, links); headings and lists are already flattened.
+	Notes       string `json:"notes"`
+	PageURL     string `json:"pageUrl"` // the release on GitHub
+	PublishedAt int64  `json:"publishedAt"`
+	Size        int64  `json:"size"` // of the disk image
+	SizeText    string `json:"sizeText"`
+}
+
+type UpdateAppParams struct {
+	// AppPath is the running app bundle (Bundle.main.bundlePath).
+	AppPath string `json:"appPath"`
+}
+
+type UpdateReady struct {
+	Version string `json:"version"`
+	// NeedsAdmin: installing will ask for an administrator's password.
+	NeedsAdmin bool `json:"needsAdmin"`
+}
+
+type UpdateInstalled struct {
+	Version string `json:"version"`
+	// Cleanup are folders to delete once this process has exited; they hold
+	// the old app.
+	Cleanup []string `json:"cleanup"`
+}
+
+// Update phases.
+const (
+	UpdatePhaseDownloading = "downloading"
+	UpdatePhasePreparing   = "preparing"
+)
+
+type UpdateProgress struct {
+	Phase string `json:"phase"`
+	Done  int64  `json:"done"`  // bytes received
+	Total int64  `json:"total"` // size of the disk image
+	Text  string `json:"text"`  // "Downloading: 3.2 MB / 11.0 MB"
 }
 
 type TerminalEvent struct {

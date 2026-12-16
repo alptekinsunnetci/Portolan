@@ -1,0 +1,96 @@
+# Copyright (c) 2026 <Alptekin Sünnetci - https://alptekin.sunnetci.net>
+#
+# End-to-end check of the in-app update: a debug build numbered 1.1.9
+# updates itself, without a click, from the newest release on GitHub
+# (PORTOLAN_UPDATE_TEST, app/Sources/Portolan/Update/Updater.swift). It
+# checks, downloads and verifies the disk image, puts the new app in place
+# of itself and opens it. The run fails unless the app in the folder is
+# then the released version, validly signed and running, and the update
+# left nothing behind.
+
+name: Update test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/Sources/Portolan/Update/**"
+      - "app/Sources/Portolan/AppDelegate.swift"
+      - "core/update/**"
+      - "core/bridge/update.go"
+      - ".github/workflows/update-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Build an older version (debug)
+        run: |
+          sed -i '' -E 's/^([[:space:]]*Version = )"[^"]*"/\1"1.1.9"/' core/appinfo/appinfo.go
+          grep -n 'Version = ' core/appinfo/appinfo.go
+          bash scripts/build.sh --debug --skip-dmg
+      - name: Update itself
+        run: |
+          APPS="$RUNNER_TEMP/Applications"
+          APP="$APPS/Portolan.app"
+          OUT="$PWD/update-test"
+          mkdir -p "$APPS" "$OUT"
+          ditto build/Portolan.app "$APP"
+          PORTOLAN_UPDATE_TEST="$OUT" "$APP/Contents/MacOS/Portolan" -AppleLanguages "(en)" 2>"$OUT/app.log" &
+          pid=$!
+          for _ in $(seq 1 600); do
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+          done
+          if kill -0 "$pid" 2>/dev/null; then
+            echo "timed out"
+            screencapture -x "$OUT/timeout.png" || true
+            kill "$pid" || true
+          fi
+          status=0
+          wait "$pid" || status=$?
+          cat "$OUT/app.log"
+          echo "------ exit status $status"
+          cat "$OUT/update.txt"
+          test "$status" -eq 0
+          ! grep -q '^FAIL' "$OUT/update.txt"
+          grep -q '^PASS download' "$OUT/update.txt"
+
+          # The released version is in place and signed.
+          want="$(sed -nE 's/^PASS check: [^ ]+ -> ([^,]+),.*/\1/p' "$OUT/update.txt")"
+          got="$(plutil -extract CFBundleShortVersionString raw -o - "$APP/Contents/Info.plist")"
+          echo "installed $got, released $want"
+          test -n "$want"
+          test "$got" = "$want"
+          codesign --verify --deep --strict --verbose "$APP"
+
+          # It was opened, and the old app went with the staging folder.
+          running=""
+          for _ in $(seq 1 30); do
+            running="$(pgrep -f "$APP/Contents/MacOS/Portolan" || true)"
+            leftover="$(ls -A "$APPS" | grep -v '^Portolan.app$' || true)"
+            if [ -n "$running" ] && [ -z "$leftover" ]; then
+              break
+            fi
+            sleep 1
+          done
+          ls -la "$APPS"
+          echo "running: $running"
+          test -n "$running"
+          test -z "$(ls -A "$APPS" | grep -v '^Portolan.app$' || true)"
+          sleep 5
+          screencapture -x "$OUT/after.png" || true
+          pkill -f "$APP/Contents/MacOS/Portolan" || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: update-test
+          path: update-test

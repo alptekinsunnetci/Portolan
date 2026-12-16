@@ -19,7 +19,7 @@ const maxQueuedEvents = 5000
 const maxTerminalBacklog = 256 << 10
 
 // eventQueue is a goroutine-safe queue of events. Snapshots ("session",
-// "transfers", "sync", "rdpFrame") replace an older snapshot of the same session that
+// "transfers", "sync", "rdpFrame", "update") replace an older snapshot of the same session that
 // is still waiting, so only the latest state is delivered. Terminal output
 // is appended to the waiting output of the same terminal.
 type eventQueue struct {
@@ -36,7 +36,7 @@ func newEventQueue() *eventQueue {
 }
 
 func isSnapshot(t string) bool {
-	return t == EventTransfers || t == EventSync || t == EventSession || t == EventRDPFrame
+	return t == EventTransfers || t == EventSync || t == EventSession || t == EventRDPFrame || t == EventUpdate
 }
 
 func (q *eventQueue) push(ev Event) {
