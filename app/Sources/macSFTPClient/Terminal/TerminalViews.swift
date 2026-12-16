@@ -22,6 +22,9 @@ struct TerminalHostView: NSViewRepresentable {
 /// A dark frame around the terminal, so the text does not touch the edges.
 final class TerminalContainerView: NSView {
     private static let inset = NSSize(width: 8, height: 6)
+    /// The terminal was just put here and takes the keyboard focus as soon
+    /// as the container is in a window.
+    private var wantsFocus = false
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -46,10 +49,27 @@ final class TerminalContainerView: NSView {
         terminal.frame = bounds.insetBy(dx: TerminalContainerView.inset.width, dy: TerminalContainerView.inset.height)
         terminal.autoresizingMask = [.width, .height]
         addSubview(terminal)
-        Task { @MainActor [weak terminal] in
-            guard let terminal = terminal, let window = terminal.window else {
+        wantsFocus = true
+        focusWhenShown()
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        focusWhenShown()
+    }
+
+    /// SwiftUI creates the container before it adds it to the window, so
+    /// the focus is moved once there is a window, after the current update.
+    private func focusWhenShown() {
+        guard wantsFocus, window != nil else {
+            return
+        }
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self, self.wantsFocus,
+                  let window = self.window, let terminal = self.subviews.first else {
                 return
             }
+            self.wantsFocus = false
             window.makeFirstResponder(terminal)
         }
     }
