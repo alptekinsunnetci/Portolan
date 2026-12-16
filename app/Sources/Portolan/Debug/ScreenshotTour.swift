@@ -162,6 +162,21 @@ enum ScreenshotTour {
             log("no profile sheet")
         }
 
+        // Remote Desktop connection settings.
+        if let rdp = app.profiles.first(where: { $0.name == "dc01.example.com" }) {
+            app.editProfile(rdp)
+            if let sheet = await waitFor(seconds: 10, { window.attachedSheet }) {
+                await pause(1.5)
+                await capture(sheet, "connection-rdp")
+                if let id = app.currentSheet?.id {
+                    app.finishSheet(id)
+                }
+                await pause(1)
+            } else {
+                log("no RDP profile sheet")
+            }
+        }
+
         // The next start (MSC_SCREENSHOT_SET=unlock) asks for the master password.
         do {
             try await Core.shared.send("store.setMasterPassword",
@@ -218,7 +233,33 @@ enum ScreenshotTour {
         shell.port = 2222
         shell.user = "demo"
 
-        for p in [site, shell, shop, blog, staging] {
+        let names = demoNames()
+        var dc = Profile()
+        dc.name = "dc01.example.com"
+        dc.protocolID = Proto.rdp
+        dc.host = "dc01.example.com"
+        dc.port = 3389
+        dc.user = "EXAMPLE\\" + names.admin
+        dc.rdpResolution = "1920x1080"
+        dc.rdpKeyboard = names.keyboard
+
+        var rds = Profile()
+        rds.name = "rds.example.com"
+        rds.protocolID = Proto.rdp
+        rds.host = "rds.example.com"
+        rds.port = 3389
+        rds.user = "EXAMPLE\\" + names.office
+
+        // Saved connections sorted into folders.
+        site.folder = names.sites
+        shell.folder = names.sites
+        staging.folder = names.sites
+        blog.folder = names.sites + "/" + names.archive
+        shop.folder = names.shop
+        dc.folder = names.windows
+        rds.folder = names.windows
+
+        for p in [site, shell, shop, blog, staging, dc, rds] {
             do {
                 let _: Profile = try await Core.shared.call("profiles.save", ProfileParams(profile: p))
             } catch {
@@ -226,6 +267,24 @@ enum ScreenshotTour {
             }
         }
         await app.reloadProfiles()
+    }
+
+    /// Folder and user names of the demo connections, in the app's
+    /// language, and the matching Windows keyboard layout.
+    private static func demoNames() -> (sites: String, archive: String, shop: String, windows: String,
+                                        admin: String, office: String, keyboard: String) {
+        switch AppLanguage.coreLanguage {
+        case "tr":
+            return ("Web siteleri", "Arşiv", "Mağaza", "Windows sunucuları", "yonetici", "muhasebe", "0000041F")
+        case "de":
+            return ("Websites", "Archiv", "Shop", "Windows-Server", "admin", "buchhaltung", "00000407")
+        case "ru":
+            return ("Сайты", "Архив", "Магазин", "Серверы Windows", "admin", "buhgalteriya", "00000419")
+        case "az":
+            return ("Veb saytlar", "Arxiv", "Mağaza", "Windows serverləri", "admin", "muhasibat", "0000042C")
+        default:
+            return ("Websites", "Archive", "Shop", "Windows servers", "admin", "accounting", "00000409")
+        }
     }
 
     /// Answers the password and host key sheets the way a user would.

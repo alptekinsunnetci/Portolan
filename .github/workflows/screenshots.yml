@@ -41,6 +41,9 @@ jobs:
           defaults delete -g AppleInterfaceStyle 2>/dev/null || true # light appearance
           shoot() { # shoot <set> <language>
             echo "::group::$1 $2"
+            # Every run seeds its demo connections anew, with folder names in
+            # its language; "unlock" opens what "full" left behind.
+            [ "$1" = unlock ] || rm -rf "$HOME/Library/Application Support/Portolan"
             MSC_SCREENSHOTS="$OUT" MSC_SCREENSHOT_SET="$1" "$APP" -AppleLanguages "($2)" &
             pid=$!
             for _ in $(seq 1 180); do
