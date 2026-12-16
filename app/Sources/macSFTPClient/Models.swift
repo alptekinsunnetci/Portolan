@@ -12,13 +12,20 @@ enum Proto {
     static let ftp = "ftp"
     static let ftps = "ftps"
     static let ftpsImplicit = "ftps-implicit"
+    /// An SSH terminal: no file panes, no sync rules.
+    static let ssh = "ssh"
 
     static func defaultPort(_ proto: String) -> Int {
         switch proto {
-        case sftp: return 22
+        case sftp, ssh: return 22
         case ftpsImplicit: return 990
         default: return 21
         }
+    }
+
+    /// SFTP and SSH run over SSH: keys work and terminals can be opened.
+    static func isSSH(_ proto: String) -> Bool {
+        return proto == sftp || proto == ssh
     }
 }
 
@@ -77,6 +84,8 @@ enum EventType {
     static let log = "log"
     static let remoteChanged = "remoteChanged"
     static let localChanged = "localChanged"
+    static let terminalOutput = "terminalOutput"
+    static let terminalClosed = "terminalClosed"
 }
 
 /// Shortest master password accepted (MinMasterPassword in api.go).
@@ -162,6 +171,48 @@ struct OpenParams: Encodable {
 struct SessionParams: Encodable {
     var sessionID: String
     enum CodingKeys: String, CodingKey { case sessionID = "sessionId" }
+}
+
+struct TerminalOpenParams: Encodable {
+    var sessionID: String
+    var terminalID: String
+    var cols: Int
+    var rows: Int
+
+    enum CodingKeys: String, CodingKey {
+        case sessionID = "sessionId"
+        case terminalID = "terminalId"
+        case cols = "cols"
+        case rows = "rows"
+    }
+}
+
+struct TerminalParams: Encodable {
+    var terminalID: String
+    enum CodingKeys: String, CodingKey { case terminalID = "terminalId" }
+}
+
+/// Keystrokes. Data is sent as base64, as Go expects for []byte.
+struct TerminalWriteParams: Encodable {
+    var terminalID: String
+    var data: Data
+
+    enum CodingKeys: String, CodingKey {
+        case terminalID = "terminalId"
+        case data = "data"
+    }
+}
+
+struct TerminalResizeParams: Encodable {
+    var terminalID: String
+    var cols: Int
+    var rows: Int
+
+    enum CodingKeys: String, CodingKey {
+        case terminalID = "terminalId"
+        case cols = "cols"
+        case rows = "rows"
+    }
 }
 
 struct PathParams: Encodable {
@@ -372,6 +423,22 @@ struct PathResult: Decodable {
     }
 }
 
+struct TerminalInfo: Decodable {
+    var terminalID: String
+    var title: String
+
+    enum CodingKeys: String, CodingKey {
+        case terminalID = "terminalId"
+        case title = "title"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        terminalID = try c.decodeIfPresent(String.self, forKey: .terminalID) ?? ""
+        title = try c.decodeIfPresent(String.self, forKey: .title) ?? ""
+    }
+}
+
 struct Profile: Codable, Identifiable, Hashable {
     var id: String
     var name: String
@@ -466,7 +533,7 @@ struct Profile: Codable, Identifiable, Hashable {
     }
 
     var usesKey: Bool {
-        return protocolID == Proto.sftp && authType == AuthKind.key
+        return Proto.isSSH(protocolID) && authType == AuthKind.key
     }
 }
 
@@ -941,6 +1008,26 @@ struct LogLine: Decodable, Hashable {
 
 /// One event from MSC_NextEvents. Decoding never fails on unknown or
 /// malformed members; unknown types are ignored by AppModel.
+/// Output or end of a terminal ("terminalOutput", "terminalClosed").
+struct TerminalEvent: Decodable {
+    var terminalID: String
+    var data: Data
+    var text: String
+
+    enum CodingKeys: String, CodingKey {
+        case terminalID = "terminalId"
+        case data = "data"
+        case text = "text"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        terminalID = try c.decodeIfPresent(String.self, forKey: .terminalID) ?? ""
+        data = try c.decodeIfPresent(Data.self, forKey: .data) ?? Data()
+        text = try c.decodeIfPresent(String.self, forKey: .text) ?? ""
+    }
+}
+
 struct CoreEvent: Decodable {
     var type: String
     var sessionID: String
@@ -951,6 +1038,7 @@ struct CoreEvent: Decodable {
     var rules: [RuleStatus]
     var log: LogLine?
     var path: String
+    var terminal: TerminalEvent?
 
     enum CodingKeys: String, CodingKey {
         case type = "type"
@@ -962,6 +1050,7 @@ struct CoreEvent: Decodable {
         case rules = "rules"
         case log = "log"
         case path = "path"
+        case terminal = "terminal"
     }
 
     init(from decoder: Decoder) throws {
@@ -975,5 +1064,6 @@ struct CoreEvent: Decodable {
         rules = ((try? c.decodeIfPresent([RuleStatus].self, forKey: .rules)) ?? nil) ?? []
         log = (try? c.decodeIfPresent(LogLine.self, forKey: .log)) ?? nil
         path = ((try? c.decodeIfPresent(String.self, forKey: .path)) ?? nil) ?? ""
+        terminal = (try? c.decodeIfPresent(TerminalEvent.self, forKey: .terminal)) ?? nil
     }
 }

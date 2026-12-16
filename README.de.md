@@ -2,7 +2,7 @@
 
 [English](README.md) · [Türkçe](README.tr.md) · **Deutsch** · [Русский](README.ru.md) · [Azərbaycanca](README.az.md)
 
-Ein nativer macOS-Client für **SFTP, FTP und FTPS**. Er hält mehrere Server gleichzeitig geöffnet, jeden mit eigener Übertragungswarteschlange. Außerdem bietet er einen integrierten Editor für Textdateien auf dem Server und eine automatische Ordnersynchronisierung.
+Ein nativer macOS-Client für **SFTP, FTP und FTPS**, mit **SSH-Terminal**. Er hält mehrere Server gleichzeitig geöffnet, jeden mit eigener Übertragungswarteschlange. Außerdem bietet er einen integrierten Editor für Textdateien auf dem Server und eine automatische Ordnersynchronisierung.
 
 ![Hauptfenster](docs/images/main-de.png)
 
@@ -20,6 +20,7 @@ Die Windows-Ausgabe ist [netio.winSftpClient](https://github.com/alptekinsunnetc
   | FTP | 21 | Unverschlüsselt: Kennwort und Dateien werden im Klartext über das Netzwerk übertragen. |
   | FTPS, explizit (AUTH TLS) | 21 | Beginnt unverschlüsselt und wechselt dann zu TLS. |
   | FTPS, implizit | 990 | TLS von Anfang an. |
+  | SSH (Terminal) | 22 | Nur ein Terminal, keine Dateiübertragung. Kennwort oder privater OpenSSH-Schlüssel. |
 
 - **Mehrere Sitzungen gleichzeitig.** Jede Verbindung ist eine Sitzung in der Seitenleiste, mit eigener Übertragungswarteschlange, eigenen Synchronisierungsregeln und eigenem Protokoll. Derselbe Server kann mehrmals geöffnet sein.
 - **Dateimanager mit zwei Bereichen.** Links ist dieser Mac, rechts der Server. Sie können umbenennen, löschen, Ordner erstellen, Pfade kopieren und lokale Elemente im Finder zeigen. Unter SFTP ist außerdem `chmod` möglich. Lokale Elemente, die Sie löschen, kommen in den Papierkorb.
@@ -27,6 +28,7 @@ Die Windows-Ausgabe ist [netio.winSftpClient](https://github.com/alptekinsunnetc
 - **Übertragungswarteschlange.** Dateien und Ordner hoch- und herunterladen, mit Fortschritt, Geschwindigkeit und Restzeit. Aufträge lassen sich abbrechen oder wiederholen. Bevor etwas überschrieben wird, können Sie überschreiben, überspringen oder nur die Dateien senden, deren Größe abweicht; das ist praktisch, um eine abgebrochene Ordnerübertragung fortzusetzen. Änderungszeiten bleiben erhalten.
 - **Remote-Editor.** Jede Textdatei auf dem Server bearbeiten und zurückspeichern: `.php`, `.asp`, `.aspx`, `.py`, `.go`, `.txt`, `.json`, `.xml`, `.conf` und andere. Codierung und Zeilenenden bleiben erhalten. Siehe [Remote-Editor](#remote-editor).
 - **Automatische Ordnersynchronisierung.** Änderungen in einem Ordner auf diesem Mac werden an einen Ordner auf dem Server gesendet. Siehe [Automatische Ordnersynchronisierung](#automatische-ordnersynchronisierung).
+- **SSH-Terminal.** Ein integriertes Terminal: Öffnen Sie eine SSH-Verbindung, die nur ein Terminal ist, oder öffnen Sie in einer SFTP-Verbindung Terminals über die Schaltfläche **Terminal**, die deren Anmeldung mitbenutzt. Siehe [SSH-Terminal](#ssh-terminal).
 - **Automatische Wiederverbindung.** Bricht eine Verbindung ab, versucht die App es nach 2 s erneut und verdoppelt die Wartezeit jedes Mal, bis höchstens 1 min. Nach einem falschen Kennwort oder einem abgelehnten Schlüssel gibt es keinen neuen Versuch.
 - **Serverüberprüfung.** SSH-Hostschlüssel und nicht vertrauenswürdige FTPS-Zertifikate werden bei der ersten Verwendung bestätigt. Ändern sie sich später, erscheint eine Warnung, und standardmäßig ist „Ablehnen“ ausgewählt.
 - **Kennwörter im Schlüsselbund.** Gespeicherte Kennwörter und Passphrasen liegen im macOS-Schlüsselbund, nie in den Dateien der App. Ein optionales Hauptkennwort verschlüsselt die gesamte Verbindungsliste. Siehe [Sicherheit](#sicherheit).
@@ -39,6 +41,10 @@ Die Windows-Ausgabe ist [netio.winSftpClient](https://github.com/alptekinsunnetc
 | ![Editor](docs/images/editor.png) | ![Synchronisierung](docs/images/sync.png) |
 | **Verbindungseinstellungen** | **Abfrage des Hauptkennworts** |
 | ![Verbindung](docs/images/connection.png) | ![Entsperren](docs/images/unlock.png) |
+
+**SSH-Terminal**: eine SSH-Verbindung mit ihrem Terminal
+
+![SSH-Terminal](docs/images/terminal.png)
 
 Hauptfenster in anderen Sprachen: [English](docs/images/main-en.png) · [Türkçe](docs/images/main-tr.png) · [Русский](docs/images/main-ru.png) · [Azərbaycanca](docs/images/main-az.png)
 
@@ -85,6 +91,7 @@ Gespeicherte Kennwörter bleiben nach dem Entfernen der App im Schlüsselbund. L
 | ⌘N | Neue Verbindung |
 | ⌘O | Ausgewählte gespeicherte Verbindung öffnen |
 | ⇧⌘W | Sitzung schließen |
+| ⌘T | Neues Terminal für die ausgewählte Sitzung |
 | ⌘, | Einstellungen |
 
 ## Remote-Editor
@@ -121,6 +128,13 @@ Beim Start vergleicht eine Regel zuerst die beiden Ordner und sendet, was auf de
 - Bricht die Verbindung ab, werden die Änderungen gesammelt. Nach dem erneuten Verbinden werden die Ordner noch einmal verglichen, sodass nichts verloren geht. **Jetzt synchronisieren** vergleicht sie bei Bedarf.
 - Ist der lokale Ordner scheinbar leer, der Serverordner aber nicht, wird nichts gelöscht. Das schützt den Server, wenn zum Beispiel ein externes Laufwerk ausgeworfen wurde. Eine vollständige Spiegelung kann nicht auf `/` oder den Basisordner zielen.
 
+## SSH-Terminal
+
+- **Zwei Wege.** Eine Verbindung vom Typ *SSH — Terminal (Befehlszeile)* zeigt gleich nach dem Verbinden ein Terminal statt der Dateibereiche. Bei einer SFTP-Verbindung öffnet die Schaltfläche **Terminal** in der Symbolleiste (oder *Ablage > Neues Terminal*, ⌘T) ein Terminalfenster über dieselbe SSH-Verbindung, ohne erneute Anmeldung. Eine SSH-Verbindung kann mehrere Terminals als Tabs haben.
+- **Das Terminal** ist [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm), ein xterm-kompatibles Terminal: Farben, UTF-8-Text, Auswahl mit der Maus, 10.000 Zeilen Verlauf und Vollbildprogramme wie `nano`, `vim` und `htop`. Der Server erfährt jede neue Fenstergröße. Die Wahltaste tippt auf türkischen und deutschen Tastaturen Zeichen wie `@`, `[`, `|`, `{` und `}`; sie dient nicht als Meta-Taste.
+- **Wenn die Shell endet**, nennt das Terminal den Grund: `exit`, den Exit-Code oder eine getrennte Verbindung. Die Return-Taste (oder **Shell neu starten**) öffnet eine neue Shell. Nach einem Verbindungsabbruch startet das Terminal einer SSH-Verbindung eine neue Shell, sobald die Sitzung wieder verbunden ist; das Terminalfenster einer SFTP-Verbindung bietet **Erneut verbinden** an.
+- **Schließen.** Wird ein Terminalfenster oder -tab geschlossen, endet seine Shell. Wird die Sitzung geschlossen, schließen sich nach einer Rückfrage auch ihre Terminals.
+
 ## Sicherheit
 
 Die Einstellungen liegen in `~/Library/Application Support/macSFTPClient` (*Einstellungen > Allgemein*).
@@ -138,7 +152,7 @@ Verbleibende Risiken: Schadsoftware, die unter Ihrem eigenen Benutzerkonto läuf
 
 ## Kompilieren
 
-Erfordert macOS 13 oder neuer, Xcode 15 oder neuer (oder dessen Command Line Tools: `xcode-select --install`) und Go 1.26 oder neuer.
+Erfordert macOS 13 oder neuer, Xcode 16 oder neuer (oder dessen Command Line Tools: `xcode-select --install`) und Go 1.26 oder neuer. Der erste Build lädt das Paket SwiftTerm mit dem Swift Package Manager herunter.
 
 ```sh
 bash scripts/build.sh              # build/macSFTPClient.app und build/macSFTPClient-<Version>.dmg
@@ -160,15 +174,17 @@ Um die App ohne Server auszuprobieren, starten Sie den Demo-Server. Verbinden Si
 go run ./tools/demoserver -root /tmp/demo -local ~/Sites -populate
 ```
 
+Der Demo-Server beantwortet auch Terminals, mit einer kleinen simulierten Shell (`help` listet ihre Befehle auf).
+
 ### Projektstruktur
 
 ```text
 app/                       SwiftUI-App (Swift-Paket)
-  Sources/macSFTPClient/   Fenster und Ansichten, Editor, Schlüsselbund, Client des Kerns
+  Sources/macSFTPClient/   Fenster und Ansichten, Terminal, Editor, Schlüsselbund, Client des Kerns
   Sources/CCore/           C-Header des Go-Kerns
 core/bridge/               JSON-API zwischen App und Kern (api.go ist der Vertrag)
 core/cbridge/              C-Einstiegspunkte, kompiliert als libmsccore.a
-core/remote/               SFTP-/FTP-/FTPS-Dateisysteme, Prüfung von Hostschlüsseln und Zertifikaten
+core/remote/               SFTP-/FTP-/FTPS-Dateisysteme, SSH-Shell, Prüfung von Hostschlüsseln und Zertifikaten
 core/transfer/             Übertragungsaufträge und Warteschlange
 core/syncer/               automatische Ordnersynchronisierung
 core/textenc/              Codierungen und Zeilenenden für den Editor
@@ -176,7 +192,7 @@ core/config/               gespeicherte Verbindungen und Hauptkennwort
 core/i18n/                 Übersetzungen der Meldungen des Kerns
 resources/                 Info.plist, App-Symbol, Übersetzungen der App (i18n/*.json)
 scripts/                   build.sh, run-dev.sh
-tools/                     genstrings (Übersetzungen), mkicns (Symbol), demoserver
+tools/                     genstrings (Übersetzungen), mkicns (Symbol), notices (Lizenzen von Drittanbietern), demoserver
 docs/                      Architekturnotizen, Screenshots
 ```
 
@@ -205,6 +221,8 @@ macSFTPClient steht unter der [Apache License 2.0 mit der Commons Clause](LICENS
 - Das Recht zum Verkauf ist nicht enthalten. Wer die Software selbst oder ein kostenpflichtiges Produkt bzw. eine kostenpflichtige Dienstleistung verkaufen möchte, deren Wert ganz oder überwiegend auf ihr beruht (einschließlich bezahltem Hosting oder Support), benötigt eine gesonderte Genehmigung des Autors. Kontakt: <https://alptekin.sunnetci.net>
 
 Verbindlich ist der Lizenztext; diese Zusammenfassung dient nur der Orientierung. Vom Programm verwendete Bibliotheken Dritter unterliegen ihren eigenen Lizenzen.
+
+Ihre Lizenztexte liegen der App bei: `macSFTPClient.app/Contents/Resources/Acknowledgements.txt`.
 
 ---
 

@@ -2,14 +2,15 @@
 
 macSFTPClient is the macOS edition of netio.winSftpClient: an SFTP, FTP and
 FTPS client with several sessions at once, a transfer queue, a remote text
-editor that keeps encodings, and one-way automatic folder sync.
+editor that keeps encodings, one-way automatic folder sync and an SSH
+terminal.
 
 It has two halves:
 
 | Part | Language | Where | Does |
 | --- | --- | --- | --- |
 | Core | Go | `core/` | Protocols, transfers, sync, encodings, saved connections, translations of its own texts |
-| App | Swift (SwiftUI, AppKit for the file tables and the editor) | `app/` | Windows, menus, dialogs, Keychain, Trash, Finder drag and drop |
+| App | Swift (SwiftUI, AppKit for the file tables and the editor, SwiftTerm for the terminal) | `app/` | Windows, menus, dialogs, Keychain, Trash, Finder drag and drop |
 
 The core is compiled into a static library (`libmsccore.a`) with four C
 functions (`app/Sources/CCore/msccore.h`). Swift sends JSON requests and
@@ -21,7 +22,7 @@ method names, parameters, results, events and error codes.
 ```text
 core/bridge/      the API the app uses (api.go = contract), fully tested in Go
 core/cbridge/     cgo wrapper exporting MSC_Init / MSC_Call / MSC_NextEvents / MSC_Free
-core/remote/      SFTP, FTP, FTPS file systems, host key and certificate checks
+core/remote/      SFTP, FTP, FTPS file systems, SSH shells, host key and certificate checks
 core/transfer/    transfer jobs and queue
 core/syncer/      automatic folder sync (polling watcher)
 core/textenc/     encoding and line ending detection for the editor
@@ -32,11 +33,12 @@ app/Sources/macSFTPClient/  the SwiftUI app
 resources/        Info.plist template, AppIcon.icns, translations of the app's texts (i18n/*.json)
 tools/genstrings/ turns resources/i18n into <lang>.lproj/Localizable.strings
 tools/mkicns/     draws the app icon
-tools/demoserver/ local SFTP server with a sample site, for trying the app and for screenshots
+tools/demoserver/ local SFTP/SSH server with a sample site and a simulated shell, for trying the app and for screenshots
+tools/notices/    writes Acknowledgements.txt (licenses of the Go modules and Swift packages in the app)
 scripts/build.sh  builds everything into build/macSFTPClient.app and a .dmg
 .github/workflows/build.yml        Go tests (Linux, macOS), universal app and .dmg; draft release for v* tags
 .github/workflows/screenshots.yml  README screenshots (manual run)
-.github/workflows/clicks.yml       mouse checks for the file tables (pushes to main that touch the app, or manual run)
+.github/workflows/clicks.yml       UI tests: file tables and terminal (pushes to main that touch the app, or manual run)
 ```
 
 ## Screenshots
@@ -66,6 +68,30 @@ into that folder.
 `Debug/ClickTest.swift` clicks, double-clicks, right-clicks and drags rows of
 both panes with real mouse events, then fails on any `FAIL` line in
 `clicks.txt`.
+
+## Terminal
+
+The core opens the shells (`core/remote/shell.go`). On an SFTP connection a
+shell is a second SSH session channel next to the SFTP one, so the login is
+reused; the `ssh` protocol logs in the same way but starts no SFTP subsystem
+(`shellFS`, which has no file operations). Every shell asks for an
+`xterm-256color` pty with UTF-8 input.
+
+The API has `terminal.open`, `terminal.write`, `terminal.resize` and
+`terminal.close`. Output arrives in `terminalOutput` events (bytes, base64 in
+the JSON), merged per terminal while they wait in the queue, and
+`terminalClosed` says why a shell ended. Terminal output is never dropped:
+while 256 KiB of a terminal's output is queued, its reader waits, which holds
+back the SSH channel.
+
+In the app, `Terminal/TerminalModel.swift` owns a SwiftTerm `TerminalView`,
+sends writes and resizes one at a time, and restarts the shell in the same
+view. SSH sessions show their terminals as tabs in the main window; SFTP
+sessions open terminal windows (`TerminalWindowController`). `clicks.yml` also
+runs `Debug/TerminalTest.swift` (`MSC_SCREENSHOT_SET=terminal`), which types
+into real terminals with `NSApp.postEvent` against the simulated shell of the
+demo server (`core/testutil/shell.go`), then fails on any `FAIL` line in
+`terminal.txt`.
 
 ## Threading
 
@@ -115,7 +141,7 @@ Azərbaycanca (az).
 
 ## Building
 
-On a Mac with Xcode 15 or later (or its Command Line Tools) and Go 1.26:
+On a Mac with Xcode 16 or later (or its Command Line Tools) and Go 1.26:
 
 ```sh
 bash scripts/build.sh              # build/macSFTPClient.app and build/macSFTPClient-<version>.dmg
@@ -124,3 +150,11 @@ bash scripts/run-dev.sh            # debug build, started from the terminal
 ```
 
 The core's Go tests also run on any other platform: `go test ./...`.
+
+Swift Package Manager fetches SwiftTerm (MIT), pinned in `app/Package.swift`.
+`swift build` with two `--arch` options would switch to the Xcode build
+system, which cannot run SwiftTerm's build plugin, so a universal build makes
+one binary per architecture and joins them with `lipo`. `tools/notices` then
+writes `Contents/Resources/Acknowledgements.txt` with the license of every
+Go module linked into the core and of every Swift package; the build fails if
+one is missing.

@@ -136,6 +136,18 @@ var catalogAZ = map[string]string{
 	"Not: Bu bağlantı kayıtlı olmadığından eşitleme kuralları yalnızca bu oturum boyunca geçerli.":                                                 "Qeyd: Bu bağlantı yadda saxlanmadığı üçün sinxronlaşdırma qaydaları yalnız bu seans ərzində qüvvədədir.",
 	"%s Baştan karşılaştırma istendi": "%s Yenidən tam müqayisə istənildi",
 
+	// core/bridge/terminal.go
+	"Terminal bulunamadı.": "Terminal tapılmadı.",
+	"Terminal yalnızca SFTP ve SSH bağlantılarında açılabilir.": "Terminal yalnız SFTP və SSH bağlantılarında açıla bilər.",
+	"Bu terminal zaten açık.":                                   "Bu terminal artıq açıqdır.",
+	"Terminal açılamadı: %v":                                    "Terminal açıla bilmədi: %v",
+	"Terminal açıldı.":                                          "Terminal açıldı.",
+	"Oturum sona erdi.":                                         "Seans başa çatdı.",
+	"Oturum sona erdi (çıkış kodu %d).":                         "Seans başa çatdı (çıxış kodu %d).",
+	"Bağlantı kesildi.":                                         "Bağlantı kəsildi.",
+	"Terminal kapandı: %s":                                      "Terminal bağlandı: %s",
+	"Terminale yazılamadı: %v":                                  "Terminala yazmaq alınmadı: %v",
+
 	// core/bridge/transfers.go
 	"Tamamlandı: %s (%d dosya, %s, %s)": "Tamamlandı: %s (%d fayl, %s, %s)",
 	"BAŞARISIZ: %s: %v":                 "UĞURSUZ: %s: %v",

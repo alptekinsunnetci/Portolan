@@ -3,7 +3,9 @@
 // Command demoserver runs a small SFTP server for trying macSFTPClient
 // without a real server, and for the README screenshots. It serves a folder
 // as "/" (nothing outside it is reachable) and can fill it, and a local
-// folder, with a sample website.
+// folder, with a sample website. For the terminal it runs a simulated shell
+// (core/testutil.Shell) on the same folder: a few commands such as ls, cd
+// and cat, no real programs.
 //
 //	go run ./tools/demoserver -root /tmp/demo/remote -local ~/Sites -populate
 //
@@ -33,7 +35,13 @@ import (
 	"github.com/pkg/sftp"
 	"github.com/spf13/afero"
 	"golang.org/x/crypto/ssh"
+
+	"github.com/alptekinsunnetci/macSFTPClient/core/testutil"
 )
+
+// banner is what the simulated shell prints when it starts.
+const banner = "Welcome to the macSFTPClient demo server.\n" +
+	"This is a simulated shell: type help to see its commands.\n\n"
 
 func main() {
 	root := flag.String("root", "", "folder served as / (required)")
@@ -77,8 +85,8 @@ func HostKey() ssh.Signer {
 	return signer
 }
 
-// Serve accepts SSH connections on ln and serves root over SFTP until ln
-// is closed.
+// Serve accepts SSH connections on ln and serves root over SFTP, and the
+// simulated shell, until ln is closed.
 func Serve(ln net.Listener, root, user, password string, signer ssh.Signer) error {
 	cfg := &ssh.ServerConfig{
 		PasswordCallback: func(c ssh.ConnMetadata, p []byte) (*ssh.Permissions, error) {
@@ -91,16 +99,17 @@ func Serve(ln net.Listener, root, user, password string, signer ssh.Signer) erro
 	}
 	cfg.AddHostKey(signer)
 	fs := afero.NewBasePathFs(afero.NewOsFs(), root)
+	shell := &testutil.Shell{FS: fs, User: user, Host: "example.com", Home: "/home/" + user, Banner: banner}
 	for {
 		nc, err := ln.Accept()
 		if err != nil {
 			return err
 		}
-		go serveConn(nc, cfg, fs)
+		go serveConn(nc, cfg, fs, shell)
 	}
 }
 
-func serveConn(nc net.Conn, cfg *ssh.ServerConfig, fs afero.Fs) {
+func serveConn(nc net.Conn, cfg *ssh.ServerConfig, fs afero.Fs, shell *testutil.Shell) {
 	conn, chans, reqs, err := ssh.NewServerConn(nc, cfg)
 	if err != nil {
 		nc.Close()
@@ -117,21 +126,12 @@ func serveConn(nc net.Conn, cfg *ssh.ServerConfig, fs afero.Fs) {
 		if err != nil {
 			continue
 		}
-		go func() {
-			for req := range in {
-				ok := req.Type == "subsystem" && len(req.Payload) > 4 && string(req.Payload[4:]) == "sftp"
-				req.Reply(ok, nil)
-				if !ok {
-					continue
-				}
-				h := handler{fs}
-				srv := sftp.NewRequestServer(ch, sftp.Handlers{FileGet: h, FilePut: h, FileCmd: h, FileList: h})
-				srv.Serve()
-				srv.Close()
-				ch.Close()
-				return
-			}
-		}()
+		go shell.ServeSession(ch, in, func(ch ssh.Channel) {
+			h := handler{fs}
+			srv := sftp.NewRequestServer(ch, sftp.Handlers{FileGet: h, FilePut: h, FileCmd: h, FileList: h})
+			srv.Serve()
+			srv.Close()
+		})
 	}
 }
 

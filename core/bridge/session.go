@@ -198,7 +198,7 @@ func (s *session) info() SessionInfo {
 	switch cfg.Protocol {
 	case remote.ProtoFTP:
 		sub += " " + T("(şifresiz)")
-	case remote.ProtoSFTP:
+	case remote.ProtoSFTP, remote.ProtoSSH:
 		if cfg.AuthType == remote.AuthKey {
 			sub += " · " + T("anahtar ile")
 		}
@@ -588,7 +588,17 @@ func (c *Core) removeSession(id string) {
 			delete(c.docs, docID)
 		}
 	}
+	var terms []*terminal
+	for termID, t := range c.terms {
+		if t.sessionID == id {
+			delete(c.terms, termID)
+			terms = append(terms, t)
+		}
+	}
 	c.mu.Unlock()
+	for _, t := range terms {
+		t.close()
+	}
 	if s != nil {
 		s.close()
 	}

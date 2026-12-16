@@ -198,6 +198,20 @@ const (
 
 	// prompt.answer  AnswerParams -> Empty
 	MethodPromptAnswer = "prompt.answer"
+
+	// terminal.open    TerminalOpenParams -> TerminalInfo: a login shell on the
+	//                  session's SSH connection (SFTP and SSH sessions, not FTP).
+	//                  Its output comes as "terminalOutput" events, in order,
+	//                  and its end as one "terminalClosed" event.
+	// terminal.write   TerminalWriteParams -> Empty: keystrokes. Send the writes
+	//                  of a terminal one after another, never in parallel.
+	// terminal.resize  TerminalResizeParams -> Empty
+	// terminal.close   TerminalParams -> Empty: ends the shell; no
+	//                  "terminalClosed" event follows.
+	MethodTerminalOpen   = "terminal.open"
+	MethodTerminalWrite  = "terminal.write"
+	MethodTerminalResize = "terminal.resize"
+	MethodTerminalClose  = "terminal.close"
 )
 
 // MinMasterPassword is the shortest master password accepted (in characters).
@@ -237,6 +251,30 @@ type OpenParams struct {
 
 type SessionParams struct {
 	SessionID string `json:"sessionId"`
+}
+
+type TerminalOpenParams struct {
+	SessionID string `json:"sessionId"`
+	// TerminalID is chosen by Swift (a UUID string), so that output that
+	// arrives before the result can be matched.
+	TerminalID string `json:"terminalId"`
+	Cols       int    `json:"cols"`
+	Rows       int    `json:"rows"`
+}
+
+type TerminalParams struct {
+	TerminalID string `json:"terminalId"`
+}
+
+type TerminalWriteParams struct {
+	TerminalID string `json:"terminalId"`
+	Data       []byte `json:"data"` // base64 in JSON
+}
+
+type TerminalResizeParams struct {
+	TerminalID string `json:"terminalId"`
+	Cols       int    `json:"cols"`
+	Rows       int    `json:"rows"`
 }
 
 type PathParams struct {
@@ -353,15 +391,21 @@ type PathResult struct {
 	Path string `json:"path"`
 }
 
+type TerminalInfo struct {
+	TerminalID string `json:"terminalId"`
+	Title      string `json:"title"` // "user@host", for the window or tab
+}
+
 // Protocols for Profile.Protocol.
 const (
 	ProtoSFTP         = "sftp"
 	ProtoFTP          = "ftp"
 	ProtoFTPS         = "ftps"          // explicit TLS (AUTH TLS), port 21
 	ProtoFTPSImplicit = "ftps-implicit" // implicit TLS, port 990
+	ProtoSSH          = "ssh"           // SSH terminal: no file panes and no sync rules
 )
 
-// Authentication types for Profile.AuthType (keys only with SFTP).
+// Authentication types for Profile.AuthType (keys only with SFTP and SSH).
 const (
 	AuthPassword = "password"
 	AuthKey      = "key"
@@ -385,7 +429,7 @@ type Profile struct {
 	SyncRules    []SyncRule `json:"syncRules"`
 
 	// Filled in by Go, ignored when saving.
-	ProtocolLabel string `json:"protocolLabel"` // "SFTP", "FTP", "FTPS", "FTPS (implicit)"
+	ProtocolLabel string `json:"protocolLabel"` // "SFTP", "FTP", "FTPS", "FTPS (implicit)", "SSH"
 	Subtitle      string `json:"subtitle"`      // "user@host:port"
 }
 
@@ -558,18 +602,32 @@ const (
 	EventRemoteChanged = "remoteChanged"
 	// "localChanged": Path (a local folder) changed, e.g. a download finished.
 	EventLocalChanged = "localChanged"
+	// "terminalOutput": Terminal.Data holds output of a terminal. Output that
+	// waits in the queue is merged into one event per terminal; a terminal
+	// stops reading from the server while too much of its output waits.
+	EventTerminalOutput = "terminalOutput"
+	// "terminalClosed": the shell of Terminal.TerminalID ended; Terminal.Text
+	// says why ("Session ended (exit code 1).", "Connection closed.").
+	EventTerminalClosed = "terminalClosed"
 )
 
 type Event struct {
-	Type      string        `json:"type"`
-	SessionID string        `json:"sessionId,omitempty"`
-	Session   *SessionState `json:"session,omitempty"`
-	Prompt    *Prompt       `json:"prompt,omitempty"`
-	PromptID  string        `json:"promptId,omitempty"`
-	Jobs      []Job         `json:"jobs,omitempty"`
-	Rules     []RuleStatus  `json:"rules,omitempty"`
-	Log       *LogLine      `json:"log,omitempty"`
-	Path      string        `json:"path,omitempty"`
+	Type      string         `json:"type"`
+	SessionID string         `json:"sessionId,omitempty"`
+	Session   *SessionState  `json:"session,omitempty"`
+	Prompt    *Prompt        `json:"prompt,omitempty"`
+	PromptID  string         `json:"promptId,omitempty"`
+	Jobs      []Job          `json:"jobs,omitempty"`
+	Rules     []RuleStatus   `json:"rules,omitempty"`
+	Log       *LogLine       `json:"log,omitempty"`
+	Path      string         `json:"path,omitempty"`
+	Terminal  *TerminalEvent `json:"terminal,omitempty"`
+}
+
+type TerminalEvent struct {
+	TerminalID string `json:"terminalId"`
+	Data       []byte `json:"data,omitempty"` // terminalOutput; base64 in JSON
+	Text       string `json:"text,omitempty"` // terminalClosed
 }
 
 // Session states.

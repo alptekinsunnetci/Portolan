@@ -2,7 +2,7 @@
 
 **English** · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md)
 
-A native macOS client for **SFTP, FTP and FTPS**. It keeps several servers open at once, each with its own transfer queue. It also has a built-in editor for remote text files and automatic folder sync.
+A native macOS client for **SFTP, FTP and FTPS**, with an **SSH terminal**. It keeps several servers open at once, each with its own transfer queue. It also has a built-in editor for remote text files and automatic folder sync.
 
 ![Main window](docs/images/main-en.png)
 
@@ -20,6 +20,7 @@ The Windows edition is [netio.winSftpClient](https://github.com/alptekinsunnetci
   | FTP | 21 | Not encrypted: the password and files cross the network in clear text. |
   | FTPS, explicit (AUTH TLS) | 21 | Starts in plain text, then switches to TLS. |
   | FTPS, implicit | 990 | TLS from the start. |
+  | SSH (terminal) | 22 | A terminal only, no file transfer. Password or OpenSSH private key. |
 
 - **Several sessions at once.** Each connection is a session in the sidebar, with its own transfer queue, sync rules and log. The same server can be open more than once.
 - **Two-pane file manager.** This Mac is on the left and the server on the right. You can rename, delete, create folders, copy paths and show local items in Finder. On SFTP you can also `chmod`. Local items you delete go to the Trash.
@@ -27,6 +28,7 @@ The Windows edition is [netio.winSftpClient](https://github.com/alptekinsunnetci
 - **Transfer queue.** Upload and download files and folders, with progress, speed and time left. Jobs can be cancelled or retried. Before anything is overwritten you can overwrite, skip, or send only the files whose size differs, which is handy for resuming a folder transfer. Modification times are kept.
 - **Remote file editor.** Edit any text file on the server and save it back: `.php`, `.asp`, `.aspx`, `.py`, `.go`, `.txt`, `.json`, `.xml`, `.conf` and others. Encodings and line endings are kept. See [Remote editor](#remote-editor).
 - **Automatic folder sync.** Changes in a folder on this Mac are sent to a folder on the server. See [Automatic folder sync](#automatic-folder-sync).
+- **SSH terminal.** A built-in terminal: open an SSH connection that is only a terminal, or open terminals on an SFTP connection with the **Terminal** button, which reuses its login. See [SSH terminal](#ssh-terminal).
 - **Automatic reconnect.** If a connection drops, the app retries after 2 s, doubling the wait up to 1 min. It does not retry after a wrong password or a rejected key.
 - **Server verification.** SSH host keys and untrusted FTPS certificates are confirmed on first use. If they change later, you get a warning and rejecting is the default.
 - **Passwords in the Keychain.** Saved passwords and key passphrases live in the macOS Keychain, never in the app's files. An optional master password encrypts the whole connection list. See [Security](#security).
@@ -39,6 +41,10 @@ The Windows edition is [netio.winSftpClient](https://github.com/alptekinsunnetci
 | ![Editor](docs/images/editor.png) | ![Sync](docs/images/sync.png) |
 | **Connection settings** | **Master password prompt** |
 | ![Connection](docs/images/connection.png) | ![Unlock](docs/images/unlock.png) |
+
+**SSH terminal**: an SSH connection with its terminal
+
+![SSH terminal](docs/images/terminal.png)
 
 Main window in other languages: [Türkçe](docs/images/main-tr.png) · [Deutsch](docs/images/main-de.png) · [Русский](docs/images/main-ru.png) · [Azərbaycanca](docs/images/main-az.png)
 
@@ -85,6 +91,7 @@ Saved passwords stay in the Keychain after the app is removed; delete them first
 | ⌘N | New connection |
 | ⌘O | Open the selected saved connection |
 | ⇧⌘W | Close the session |
+| ⌘T | New terminal on the selected session |
 | ⌘, | Settings |
 
 ## Remote editor
@@ -121,6 +128,13 @@ When a rule starts, it first compares the two folders and sends what is missing 
 - If the connection drops, changes are collected. After reconnecting, the folders are compared again, so nothing is missed. **Sync Now** compares them on demand.
 - If the local folder looks empty while the remote one is not, nothing is deleted. This protects the server when, say, an external disk is ejected. Full mirror cannot target `/` or the home folder.
 
+## SSH terminal
+
+- **Two ways to open one.** A connection of the type *SSH — terminal (command line)* shows a terminal instead of file panes as soon as it connects. On an SFTP connection, the **Terminal** button in the toolbar (or *File > New Terminal*, ⌘T) opens a terminal window over the same SSH connection, with no second login. An SSH connection can have several terminals, shown as tabs.
+- **The terminal** is [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm), an xterm-compatible terminal: colors, UTF-8 text, selection with the mouse, 10,000 lines of scrollback and full-screen programs such as `nano`, `vim` and `htop`. The server learns the new size whenever the window is resized. Option types characters such as `@`, `[`, `|`, `{` and `}` on Turkish and German keyboards; it is not used as Meta.
+- **When the shell ends**, the terminal says why: `exit`, its exit code or a dropped connection. Press Return (or **Restart Shell**) for a new shell. After a dropped connection, the terminal of an SSH connection starts a new shell when the session reconnects; a terminal window of an SFTP connection offers **Reconnect**.
+- **Closing.** Closing a terminal window or tab ends its shell. Closing the session closes its terminals, after asking.
+
 ## Security
 
 Settings live in `~/Library/Application Support/macSFTPClient` (*Settings > General*).
@@ -138,7 +152,7 @@ Remaining risks: malware running under your own account may be able to read what
 
 ## Building
 
-Requires macOS 13 or later, Xcode 15 or later (or its Command Line Tools: `xcode-select --install`) and Go 1.26 or newer.
+Requires macOS 13 or later, Xcode 16 or later (or its Command Line Tools: `xcode-select --install`) and Go 1.26 or newer. The first build downloads the SwiftTerm package with Swift Package Manager.
 
 ```sh
 bash scripts/build.sh              # build/macSFTPClient.app and build/macSFTPClient-<version>.dmg
@@ -160,15 +174,17 @@ To try the app without a server, start the demo server. Then connect to `127.0.0
 go run ./tools/demoserver -root /tmp/demo -local ~/Sites -populate
 ```
 
+The demo server also answers terminals, with a small simulated shell (`help` lists its commands).
+
 ### Project layout
 
 ```text
 app/                       SwiftUI app (Swift package)
-  Sources/macSFTPClient/   windows and views, editor, Keychain, client of the core
+  Sources/macSFTPClient/   windows and views, terminal, editor, Keychain, client of the core
   Sources/CCore/           C header of the Go core
 core/bridge/               JSON API between the app and the core (api.go is the contract)
 core/cbridge/              C entry points, built as libmsccore.a
-core/remote/               SFTP / FTP / FTPS file systems, host key and certificate checks
+core/remote/               SFTP / FTP / FTPS file systems, SSH shell, host key and certificate checks
 core/transfer/             transfer jobs and queue
 core/syncer/               automatic folder sync
 core/textenc/              encodings and line endings for the editor
@@ -176,7 +192,7 @@ core/config/               saved connections and master password
 core/i18n/                 translations of the core's messages
 resources/                 Info.plist, app icon, translations of the app (i18n/*.json)
 scripts/                   build.sh, run-dev.sh
-tools/                     genstrings (translations), mkicns (icon), demoserver
+tools/                     genstrings (translations), mkicns (icon), notices (third-party licenses), demoserver
 docs/                      architecture notes, screenshots
 ```
 
@@ -205,6 +221,8 @@ macSFTPClient is licensed under the [Apache License 2.0 with the Commons Clause]
 - The right to sell it is not included. Selling the software itself, or a paid product or service whose value comes entirely or substantially from it (paid hosting or support included), needs separate permission from the author. Contact: <https://alptekin.sunnetci.net>
 
 The license text is binding; this summary is only for convenience. Third-party libraries used by the program keep their own licenses.
+
+Their license texts ship with the app, in `macSFTPClient.app/Contents/Resources/Acknowledgements.txt`.
 
 ---
 

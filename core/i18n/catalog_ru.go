@@ -136,6 +136,18 @@ var catalogRU = map[string]string{
 	"Not: Bu bağlantı kayıtlı olmadığından eşitleme kuralları yalnızca bu oturum boyunca geçerli.":                                                 "Примечание: это подключение не сохранено, поэтому правила синхронизации действуют только в текущем сеансе.",
 	"%s Baştan karşılaştırma istendi": "%s Запрошено повторное сравнение",
 
+	// core/bridge/terminal.go
+	"Terminal bulunamadı.": "Терминал не найден.",
+	"Terminal yalnızca SFTP ve SSH bağlantılarında açılabilir.": "Терминал можно открыть только для подключений SFTP и SSH.",
+	"Bu terminal zaten açık.":                                   "Этот терминал уже открыт.",
+	"Terminal açılamadı: %v":                                    "Не удалось открыть терминал: %v",
+	"Terminal açıldı.":                                          "Терминал открыт.",
+	"Oturum sona erdi.":                                         "Сеанс завершён.",
+	"Oturum sona erdi (çıkış kodu %d).":                         "Сеанс завершён (код выхода %d).",
+	"Bağlantı kesildi.":                                         "Соединение разорвано.",
+	"Terminal kapandı: %s":                                      "Терминал закрыт: %s",
+	"Terminale yazılamadı: %v":                                  "Не удалось передать данные в терминал: %v",
+
 	// core/bridge/transfers.go
 	"Tamamlandı: %s (%d dosya, %s, %s)": "Завершено: %s (файлов: %d, %s, %s)",
 	"BAŞARISIZ: %s: %v":                 "СБОЙ: %s: %v",

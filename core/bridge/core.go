@@ -33,6 +33,7 @@ type Core struct {
 	sessions map[string]*session
 	docs     map[string]*editorDoc
 	prompts  map[string]*pendingPrompt
+	terms    map[string]*terminal
 	down     bool
 
 	nextJobID atomic.Int64
@@ -59,6 +60,7 @@ func NewCore(p InitParams) (*Core, error) {
 		sessions: map[string]*session{},
 		docs:     map[string]*editorDoc{},
 		prompts:  map[string]*pendingPrompt{},
+		terms:    map[string]*terminal{},
 	}
 	store, err := config.Load()
 	if store == nil {
@@ -133,7 +135,12 @@ func (c *Core) Shutdown() {
 	}
 	c.sessions = map[string]*session{}
 	c.docs = map[string]*editorDoc{}
+	terms := c.terms
+	c.terms = map[string]*terminal{}
 	c.mu.Unlock()
+	for _, t := range terms {
+		t.close()
+	}
 	for _, s := range all {
 		s.close()
 	}
@@ -251,6 +258,11 @@ func init() {
 		MethodEditorClose:     handler((*Core).editorClose),
 
 		MethodPromptAnswer: handler((*Core).promptAnswer),
+
+		MethodTerminalOpen:   handler((*Core).terminalOpen),
+		MethodTerminalWrite:  handler((*Core).terminalWrite),
+		MethodTerminalResize: handler((*Core).terminalResize),
+		MethodTerminalClose:  handler((*Core).terminalClose),
 	}
 }
 

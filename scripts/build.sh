@@ -32,8 +32,9 @@ Options:
   --skip-dmg       do not create the disk image
   -h, --help       show this help
 
-Needs macOS 13 or later, Xcode 15+ or its Command Line Tools
-(xcode-select --install) and Go 1.26+ (https://go.dev/dl/).
+Needs macOS 13 or later, Xcode 16+ or its Command Line Tools
+(xcode-select --install) and Go 1.26+ (https://go.dev/dl/). The first build
+downloads the SwiftTerm package from GitHub.
 EOF
 }
 
@@ -90,7 +91,7 @@ cd "$ROOT"
 step "Checking tools"
 [ "$(uname -s)" = "Darwin" ] || die "build.sh runs on macOS only (this is $(uname -s)). The Go tests run anywhere: go test ./..."
 
-XCODE_HINT="Install Xcode 15 or later, or the Command Line Tools: xcode-select --install"
+XCODE_HINT="Install Xcode 16 or later, or the Command Line Tools: xcode-select --install"
 need go "Install Go 1.26 or later from https://go.dev/dl/ (or: brew install go)."
 need xcrun "$XCODE_HINT"
 need swift "$XCODE_HINT"
@@ -110,7 +111,12 @@ fi
 if [ "$GO_MAJOR" -lt 1 ] || { [ "$GO_MAJOR" -eq 1 ] && [ "$GO_MINOR" -lt "$MIN_GO_MINOR" ]; }; then
 	die "Go 1.$MIN_GO_MINOR or later is needed, found $GO_VERSION. Update from https://go.dev/dl/"
 fi
-echo "    $GO_VERSION, $(swift --version 2>/dev/null | head -n 1)"
+SWIFT_VERSION="$(swift --version 2>/dev/null | head -n 1)"
+SWIFT_MAJOR="$(printf '%s' "$SWIFT_VERSION" | sed -nE 's/.*Swift version ([0-9]+)\..*/\1/p')"
+if [ -z "$SWIFT_MAJOR" ] || [ "$SWIFT_MAJOR" -lt 6 ]; then
+	die "Swift 6 or later is needed (SwiftTerm), found '$SWIFT_VERSION'. $XCODE_HINT"
+fi
+echo "    $GO_VERSION, $SWIFT_VERSION"
 
 # ----------------------------------------------------------- 2. version
 
@@ -192,18 +198,27 @@ fi
 # ---------------------------------------------------------- 5. Swift app
 
 step "Building the Swift app"
-SWIFT_ARGS="-c $CONFIG --package-path app"
-if [ "$UNIVERSAL" = 1 ]; then
-	SWIFT_ARGS="$SWIFT_ARGS --arch arm64 --arch x86_64"
-fi
-# shellcheck disable=SC2086
-BIN_DIR="$(swift build $SWIFT_ARGS --show-bin-path)"
-# SwiftPM does not notice that libmsccore.a changed; remove the binary so
-# that it is linked again with the new core.
-rm -f "$BIN_DIR/$APP_NAME"
-# shellcheck disable=SC2086
-swift build $SWIFT_ARGS
-[ -x "$BIN_DIR/$APP_NAME" ] || die "swift build did not produce $BIN_DIR/$APP_NAME"
+# One build per architecture, joined with lipo: "swift build" with two
+# --arch options switches to the Xcode build system, which cannot run the
+# build tool plugin of SwiftTerm.
+mkdir -p "$BUILD/swift"
+SWIFT_BINS=""
+for arch in $ARCHS; do
+	echo "    $arch"
+	SWIFT_ARGS="-c $CONFIG --package-path app --arch $arch"
+	# shellcheck disable=SC2086
+	ARCH_BIN_DIR="$(swift build $SWIFT_ARGS --show-bin-path)"
+	# SwiftPM does not notice that libmsccore.a changed; remove the binary
+	# so that it is linked again with the new core.
+	rm -f "$ARCH_BIN_DIR/$APP_NAME"
+	# shellcheck disable=SC2086
+	swift build $SWIFT_ARGS
+	[ -x "$ARCH_BIN_DIR/$APP_NAME" ] || die "swift build did not produce $ARCH_BIN_DIR/$APP_NAME"
+	SWIFT_BINS="$SWIFT_BINS $ARCH_BIN_DIR/$APP_NAME"
+done
+BIN_DIR="$BUILD/swift"
+# shellcheck disable=SC2086 # one path per architecture
+lipo -create -output "$BIN_DIR/$APP_NAME" $SWIFT_BINS
 
 # --------------------------------------------------------- 6. app bundle
 
@@ -232,6 +247,11 @@ for dir in "$BUILD"/lproj/*.lproj; do
 	cp -R "$dir" "$APP/Contents/Resources/"
 done
 
+# The notices of Go, the Go modules and SwiftTerm, which their licenses ask
+# to include with the app.
+go run ./tools/notices -swift app/.build/checkouts -out "$APP/Contents/Resources/Acknowledgements.txt" ||
+	die "cannot collect the third-party license notices"
+
 # ------------------------------------------------------------ 7. checks
 
 step "Checking the bundle"
@@ -244,6 +264,7 @@ for f in "$APP"/Contents/Resources/*.lproj/*.strings; do
 done
 [ "$(plutil -extract CFBundleExecutable raw -o - "$APP/Contents/Info.plist")" = "$APP_NAME" ] ||
 	die "CFBundleExecutable in Info.plist is not $APP_NAME"
+grep -q '^SwiftTerm' "$APP/Contents/Resources/Acknowledgements.txt" || die "Acknowledgements.txt lacks SwiftTerm"
 echo "    Info.plist and $STRINGS_COUNT .strings files OK; binary: $(lipo -archs "$APP/Contents/MacOS/$APP_NAME")"
 
 # ------------------------------------------------------------- 8. signing

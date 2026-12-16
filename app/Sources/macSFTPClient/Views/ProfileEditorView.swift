@@ -23,15 +23,20 @@ struct ProfileEditorView: View {
     }
 
     private var sheetID: String { AppSheet.profileEditor(request).id }
-    private var isSFTP: Bool { profile.protocolID == Proto.sftp }
-    private var usesKey: Bool { isSFTP && profile.authType == AuthKind.key }
+    /// SFTP and SSH: keys can be used.
+    private var isSSH: Bool { Proto.isSSH(profile.protocolID) }
+    /// An SSH (terminal) connection has no file panes.
+    private var isTerminal: Bool { profile.protocolID == Proto.ssh }
+    private var usesKey: Bool { isSSH && profile.authType == AuthKind.key }
 
     var body: some View {
         VStack(spacing: 0) {
             Form {
                 serverSection
                 authSection
-                foldersSection
+                if !isTerminal {
+                    foldersSection
+                }
             }
             .formStyle(.grouped)
 
@@ -72,7 +77,7 @@ struct ProfileEditorView: View {
             loadSecrets()
         }
         .onChange(of: profile.protocolID) { newValue in
-            if newValue != Proto.sftp {
+            if !Proto.isSSH(newValue) {
                 profile.authType = AuthKind.password
             }
         }
@@ -88,6 +93,13 @@ struct ProfileEditorView: View {
                 Text(L("FTP — şifrelenmemiş")).tag(Proto.ftp)
                 Text(L("FTPS — açık TLS (AUTH TLS)")).tag(Proto.ftps)
                 Text(L("FTPS — örtük TLS")).tag(Proto.ftpsImplicit)
+                Text(L("SSH — terminal (komut satırı)")).tag(Proto.ssh)
+            }
+            if isTerminal {
+                Label(L("Bağlanınca bir terminal açılır; dosya panoları olmaz. Dosya aktarımı için SFTP seçin: SFTP oturumlarında da Terminal düğmesi vardır."),
+                      systemImage: "terminal")
+                    .foregroundColor(.secondary)
+                    .font(.callout)
             }
             if profile.protocolID == Proto.ftp {
                 Label(L("FTP şifrelenmez: parola ve dosyalar ağda açık metin olarak gider. Sunucu destekliyorsa FTPS ya da SFTP seçin."),
@@ -106,7 +118,7 @@ struct ProfileEditorView: View {
 
     private var authSection: some View {
         Section {
-            if isSFTP {
+            if isSSH {
                 Picker(L("Yöntem"), selection: $profile.authType) {
                     Text(L("Parola")).tag(AuthKind.password)
                     Text(L("Özel anahtar (OpenSSH biçimi)")).tag(AuthKind.key)
@@ -224,9 +236,15 @@ struct ProfileEditorView: View {
             errorText = L("Port 1 ile 65535 arasında bir sayı olmalı.")
             return nil
         }
-        if p.protocolID != Proto.sftp {
+        if !Proto.isSSH(p.protocolID) {
             p.authType = AuthKind.password
             p.keyPath = ""
+        }
+        if p.protocolID == Proto.ssh {
+            // No file panes and no sync rules (the core drops them too).
+            p.localDir = ""
+            p.remoteDir = ""
+            p.syncRules = []
         }
         if p.authType == AuthKind.key && p.keyPath.isEmpty {
             errorText = L("Özel anahtar dosyasını seçin.")

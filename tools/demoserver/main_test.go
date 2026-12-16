@@ -7,6 +7,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -98,6 +99,22 @@ func TestServeSample(t *testing.T) {
 	}
 	if err := c.Remove("/home/demo/eski.txt"); err != nil {
 		t.Fatal(err)
+	}
+
+	// The simulated shell starts in the user's home folder and sees the
+	// same files.
+	sess, err := conn.NewSession()
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := sess.CombinedOutput("pwd; ls /var/www/example.com; cat notes.txt; cd /..; pwd")
+	if err != nil {
+		t.Fatalf("exec: %v: %s", err, out)
+	}
+	for _, want := range []string{"/home/demo\r\n", "hakkımızda.php", "Deploy checklist:", "\r\n/\r\n"} {
+		if !strings.Contains(string(out), want) {
+			t.Errorf("shell output lacks %q: %q", want, out)
+		}
 	}
 
 	// Paths cannot leave the served folder.

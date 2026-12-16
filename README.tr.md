@@ -2,7 +2,7 @@
 
 [English](README.md) · **Türkçe** · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md)
 
-macOS için yerel (native) **SFTP, FTP ve FTPS** istemcisi. Birden fazla sunucuyu aynı anda açık tutar; her birinin kendi aktarım kuyruğu vardır. Uzak metin dosyaları için yerleşik bir düzenleyici ve otomatik klasör eşitleme de içerir.
+macOS için yerel (native) **SFTP, FTP ve FTPS** istemcisi; **SSH terminali** de içerir. Birden fazla sunucuyu aynı anda açık tutar; her birinin kendi aktarım kuyruğu vardır. Uzak metin dosyaları için yerleşik bir düzenleyici ve otomatik klasör eşitleme de içerir.
 
 ![Ana pencere](docs/images/main-tr.png)
 
@@ -20,6 +20,7 @@ Windows sürümü: [netio.winSftpClient](https://github.com/alptekinsunnetci/win
   | FTP | 21 | Şifrelenmez: parola ve dosyalar ağda açık gider. |
   | FTPS, açık TLS (AUTH TLS) | 21 | Bağlantı düz başlar, sonra TLS'e geçer. |
   | FTPS, örtük TLS | 990 | Bağlantı baştan TLS'tir. |
+  | SSH (terminal) | 22 | Yalnızca terminal; dosya aktarımı yok. Parola ya da OpenSSH özel anahtarı. |
 
 - **Çoklu oturum.** Her bağlantı kenar çubuğunda bir oturum olarak açılır. Her oturumun kendi aktarım kuyruğu, eşitleme kuralları ve günlüğü vardır. Aynı sunucu birden fazla kez açılabilir.
 - **İki panelli dosya yöneticisi.** Solda bu Mac, sağda sunucu bulunur. Yeniden adlandırma, silme, klasör oluşturma, yol kopyalama ve yerel öğeyi Finder'da gösterme yapılabilir. SFTP'de ayrıca `chmod` yapılabilir. Silinen yerel öğeler Çöp Sepeti'ne taşınır.
@@ -27,6 +28,7 @@ Windows sürümü: [netio.winSftpClient](https://github.com/alptekinsunnetci/win
 - **Aktarım kuyruğu.** Dosya ve klasörler yüklenir ya da indirilir. İlerleme, hız ve kalan süre gösterilir; işler iptal edilebilir ya da tekrar denenebilir. Bir dosyanın üzerine yazılmadan önce üzerine yazma, atlama ya da yalnızca boyutu farklı olanları gönderme seçilebilir; bu, yarıda kalan bir klasör aktarımını sürdürmek için kullanışlıdır. Dosyaların değiştirilme tarihi korunur.
 - **Uzak dosya düzenleyici.** Sunucudaki her metin dosyası düzenlenip kaydedilebilir: `.php`, `.asp`, `.aspx`, `.py`, `.go`, `.txt`, `.json`, `.xml`, `.conf` ve diğerleri. Kodlama ve satır sonları korunur. Ayrıntılar: [Uzak dosya düzenleyici](#uzak-dosya-düzenleyici).
 - **Otomatik klasör eşitleme.** Bu Mac'teki bir klasörde yapılan değişiklikler sunucudaki bir klasöre gönderilir. Ayrıntılar: [Otomatik klasör eşitleme](#otomatik-klasör-eşitleme).
+- **SSH terminali.** Yerleşik terminal: yalnızca terminal olan bir SSH bağlantısı açın ya da bir SFTP bağlantısında **Terminal** düğmesiyle, aynı oturumu kullanarak terminal açın. Ayrıntılar: [SSH terminali](#ssh-terminali).
 - **Otomatik yeniden bağlanma.** Bağlantı koparsa önce 2 sn sonra tekrar denenir; bekleme her seferinde ikiye katlanır ve en çok 1 dk olur. Yanlış parola ya da reddedilen anahtar durumunda yeniden denenmez.
 - **Sunucu doğrulaması.** SSH sunucu anahtarları ve güvenilmeyen FTPS sertifikaları ilk bağlantıda onaylatılır. Sonradan değişirlerse uyarı gösterilir ve varsayılan seçim reddetmektir.
 - **Parolalar Anahtar Zinciri'nde.** Kaydedilen parolalar ve anahtar parolaları macOS Anahtar Zinciri'nde tutulur, programın dosyalarına hiç yazılmaz. İsteğe bağlı ana parola, bağlantı listesinin tamamını şifreler. Ayrıntılar: [Güvenlik](#güvenlik).
@@ -39,6 +41,10 @@ Windows sürümü: [netio.winSftpClient](https://github.com/alptekinsunnetci/win
 | ![Düzenleyici](docs/images/editor.png) | ![Eşitleme](docs/images/sync.png) |
 | **Bağlantı ayarları** | **Ana parola sorusu** |
 | ![Bağlantı](docs/images/connection.png) | ![Kilit](docs/images/unlock.png) |
+
+**SSH terminali**: terminaliyle birlikte bir SSH bağlantısı
+
+![SSH terminali](docs/images/terminal.png)
 
 Ana pencere diğer dillerde: [English](docs/images/main-en.png) · [Deutsch](docs/images/main-de.png) · [Русский](docs/images/main-ru.png) · [Azərbaycanca](docs/images/main-az.png)
 
@@ -85,6 +91,7 @@ Uygulama kaldırıldıktan sonra kayıtlı parolalar Anahtar Zinciri'nde kalır;
 | ⌘N | Yeni bağlantı |
 | ⌘O | Seçili kayıtlı bağlantıyı açar |
 | ⇧⌘W | Oturumu kapatır |
+| ⌘T | Seçili oturumda yeni terminal açar |
 | ⌘, | Ayarlar |
 
 ## Uzak dosya düzenleyici
@@ -121,6 +128,13 @@ Bir kural başladığında önce iki klasörü karşılaştırır ve sunucuda ek
 - Bağlantı koparsa değişiklikler biriktirilir. Yeniden bağlanınca klasörler tekrar karşılaştırılır; böylece hiçbir şey kaçmaz. **Şimdi eşitle** karşılaştırmayı istendiği anda yapar.
 - Yerel klasör boş görünüp uzak klasör boş değilse hiçbir şey silinmez. Bu, örneğin harici bir disk çıkarıldığında sunucuyu korur. Tam yansı `/` ya da giriş klasörüne yapılamaz.
 
+## SSH terminali
+
+- **İki yolla açılır.** *SSH — terminal (komut satırı)* türündeki bir bağlantı, bağlanır bağlanmaz dosya panelleri yerine bir terminal gösterir. Bir SFTP bağlantısında araç çubuğundaki **Terminal** düğmesi (ya da *Dosya > Yeni terminal*, ⌘T) aynı SSH bağlantısı üzerinden, yeniden oturum açmadan bir terminal penceresi açar. Bir SSH bağlantısında sekmeler hâlinde birden fazla terminal olabilir.
+- **Terminal**, xterm uyumlu [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) bileşenidir: renkler, UTF-8 metin, fareyle seçim, 10.000 satırlık geçmiş ve `nano`, `vim`, `htop` gibi tam ekran programlar. Pencerenin boyutu değiştikçe sunucuya bildirilir. Option tuşu Türkçe ve Almanca klavyelerde `@`, `[`, `|`, `{` ve `}` gibi karakterleri yazar; Meta olarak kullanılmaz.
+- **Kabuk sona erdiğinde** terminal nedenini yazar: `exit`, çıkış kodu ya da kopan bağlantı. Return (ya da **Kabuğu yeniden başlat**) yeni bir kabuk açar. Bağlantı koptuğunda, SSH bağlantısının terminali oturum yeniden bağlanınca yeni bir kabuk açar; SFTP bağlantısının terminal penceresi **Yeniden bağlan** düğmesini gösterir.
+- **Kapatma.** Terminal penceresini ya da sekmesini kapatmak kabuğu sonlandırır. Oturum kapatılınca, sorulduktan sonra terminalleri de kapanır.
+
 ## Güvenlik
 
 Ayarlar `~/Library/Application Support/macSFTPClient` klasöründe durur (*Ayarlar > Genel*).
@@ -138,7 +152,7 @@ Kalan riskler: Kendi hesabınızda çalışan kötü amaçlı bir yazılım sizi
 
 ## Derleme
 
-macOS 13 ve üstü, Xcode 15 ve üstü (ya da Command Line Tools: `xcode-select --install`) ve Go 1.26 ya da daha yenisi gerekir.
+macOS 13 ve üstü, Xcode 16 ve üstü (ya da Command Line Tools: `xcode-select --install`) ve Go 1.26 ya da daha yenisi gerekir. İlk derleme SwiftTerm paketini Swift Package Manager ile indirir.
 
 ```sh
 bash scripts/build.sh              # build/macSFTPClient.app ve build/macSFTPClient-<sürüm>.dmg
@@ -160,15 +174,17 @@ Programı sunucu olmadan denemek için demo sunucuyu başlatın ve `127.0.0.1`, 
 go run ./tools/demoserver -root /tmp/demo -local ~/Sites -populate
 ```
 
+Demo sunucu terminallere de küçük bir benzetim kabuğuyla yanıt verir (`help` komutlarını listeler).
+
 ### Proje yapısı
 
 ```text
 app/                       SwiftUI uygulaması (Swift paketi)
-  Sources/macSFTPClient/   pencereler ve görünümler, düzenleyici, Anahtar Zinciri, çekirdek istemcisi
+  Sources/macSFTPClient/   pencereler ve görünümler, terminal, düzenleyici, Anahtar Zinciri, çekirdek istemcisi
   Sources/CCore/           Go çekirdeğinin C başlık dosyası
 core/bridge/               uygulama ile çekirdek arasındaki JSON API (sözleşme: api.go)
 core/cbridge/              C giriş noktaları; libmsccore.a olarak derlenir
-core/remote/               SFTP / FTP / FTPS dosya sistemleri, sunucu anahtarı ve sertifika denetimi
+core/remote/               SFTP / FTP / FTPS dosya sistemleri, SSH kabuğu, sunucu anahtarı ve sertifika denetimi
 core/transfer/             aktarım işleri ve kuyruk
 core/syncer/               otomatik klasör eşitleme
 core/textenc/              düzenleyici için kodlama ve satır sonları
@@ -176,7 +192,7 @@ core/config/               kayıtlı bağlantılar ve ana parola
 core/i18n/                 çekirdek mesajlarının çevirileri
 resources/                 Info.plist, uygulama simgesi, uygulama çevirileri (i18n/*.json)
 scripts/                   build.sh, run-dev.sh
-tools/                     genstrings (çeviriler), mkicns (simge), demoserver
+tools/                     genstrings (çeviriler), mkicns (simge), notices (üçüncü taraf lisansları), demoserver
 docs/                      mimari notları, ekran görüntüleri
 ```
 
@@ -205,6 +221,8 @@ macSFTPClient, [Commons Clause koşullu Apache License 2.0](LICENSE) ile lisansl
 - Satış hakkı lisansa dahil değildir. Yazılımın kendisini ya da değerini tamamen veya büyük ölçüde ondan alan ücretli bir ürün veya hizmeti (ücretli barındırma ve destek dahil) satmak için yazarın ayrıca izin vermesi gerekir. İletişim: <https://alptekin.sunnetci.net>
 
 Bağlayıcı olan lisans metnidir; bu özet yalnızca kolaylık içindir. Programın kullandığı üçüncü taraf kütüphaneler kendi lisanslarına tabidir.
+
+Bu kütüphanelerin lisans metinleri uygulamayla birlikte gelir: `macSFTPClient.app/Contents/Resources/Acknowledgements.txt`.
 
 ---
 

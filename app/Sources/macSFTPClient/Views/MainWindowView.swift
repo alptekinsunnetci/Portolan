@@ -128,6 +128,17 @@ struct MainSplitView: View {
             }
         }
         ToolbarItem(placement: .primaryAction) {
+            if let session = model.selectedSession {
+                SessionTerminalButton(session: session)
+            } else {
+                Button {
+                } label: {
+                    Label(L("Terminal"), systemImage: "terminal")
+                }
+                .disabled(true)
+            }
+        }
+        ToolbarItem(placement: .primaryAction) {
             Button {
                 model.closeSelectedSession()
             } label: {
@@ -136,6 +147,23 @@ struct MainSplitView: View {
             .help(L("Oturumu kapat (⇧⌘W)"))
             .disabled(model.selectedSession == nil)
         }
+    }
+}
+
+/// Opens a terminal on the session's SSH connection: a window for SFTP
+/// sessions, a new tab for SSH sessions.
+@MainActor
+struct SessionTerminalButton: View {
+    @ObservedObject var session: SessionModel
+
+    var body: some View {
+        Button {
+            session.openTerminal()
+        } label: {
+            Label(L("Terminal"), systemImage: "terminal")
+        }
+        .help(session.isTerminalSession ? L("Yeni terminal (⌘T)") : L("Bu bağlantıda terminal aç (⌘T)"))
+        .disabled(!session.canOpenTerminal)
     }
 }
 
@@ -170,8 +198,13 @@ struct DetailView: View {
 
     var body: some View {
         if let session = model.selectedSession {
-            SessionView(session: session)
-                .id(session.id)
+            if session.isTerminalSession {
+                TerminalSessionView(session: session)
+                    .id(session.id)
+            } else {
+                SessionView(session: session)
+                    .id(session.id)
+            }
         } else if let profile = model.selectedProfile {
             ProfileSummaryView(profile: profile)
         } else {

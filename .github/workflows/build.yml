@@ -34,6 +34,9 @@ jobs:
         run: go vet ./...
       - name: go test
         run: go test -count=1 ./...
+      - name: go test -race
+        if: runner.os == 'Linux'
+        run: go test -race -count=1 ./core/...
 
   app:
     name: macOS app

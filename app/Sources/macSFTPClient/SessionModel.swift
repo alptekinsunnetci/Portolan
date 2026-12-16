@@ -21,7 +21,7 @@ struct LogEntry: Identifiable, Hashable {
 }
 
 /// One open session: its connection state, both file panes, transfers,
-/// sync rules and log.
+/// sync rules and log; for an SSH (terminal) session, its terminals.
 @MainActor
 final class SessionModel: ObservableObject, Identifiable {
     let id = UUID()
@@ -51,6 +51,13 @@ final class SessionModel: ObservableObject, Identifiable {
     }
     @Published var selectedJobs = Set<Int64>()
     @Published var selectedRule: String? = nil
+    /// The terminals of an SSH session, shown in its detail as tabs. (The
+    /// terminals of an SFTP session are windows: AppModel.terminalWindows.)
+    @Published var terminals: [TerminalModel] = []
+    @Published var selectedTerminal: UUID? = nil
+    /// Every terminal of this session with a shell in the core, by its
+    /// terminal ID, for the core's events.
+    private var shells: [String: TerminalModel] = [:]
 
     let local: FilePaneModel
     let remote: FilePaneModel
@@ -96,6 +103,28 @@ final class SessionModel: ObservableObject, Identifiable {
 
     var isConnected: Bool {
         return failedMessage == nil && state.state == SessionStateKind.connected
+    }
+
+    /// An SSH (terminal) session: terminals instead of file panes.
+    var isTerminalSession: Bool {
+        return (info?.protocolID ?? profile.protocolID) == Proto.ssh
+    }
+
+    /// Terminals can be opened on SFTP and SSH connections.
+    var canOpenTerminal: Bool {
+        return isConnected && Proto.isSSH(info?.protocolID ?? profile.protocolID)
+    }
+
+    var selectedTerminalModel: TerminalModel? {
+        if let id = selectedTerminal, let t = terminals.first(where: { $0.id == id }) {
+            return t
+        }
+        return terminals.first
+    }
+
+    /// Terminals with a running shell, in this window and in windows.
+    var runningTerminalCount: Int {
+        return shells.count
     }
 
     /// The core knows this session (session.open succeeded once).
@@ -209,7 +238,9 @@ final class SessionModel: ObservableObject, Identifiable {
         if state.state != SessionStateKind.connected {
             state = SessionState(state: SessionStateKind.connected, stateText: L("Bağlı"), message: "")
         }
-        if first {
+        if isTerminalSession {
+            ensureShell()
+        } else if first {
             startPanes(info)
             Task { await self.loadSideLists() }
         } else {
@@ -273,7 +304,11 @@ final class SessionModel: ObservableObject, Identifiable {
             let wasConnected = state.state == SessionStateKind.connected
             state = newState
             if newState.state == SessionStateKind.connected && !wasConnected && hasConnectedOnce && !connecting {
-                remote.refresh()
+                if isTerminalSession {
+                    ensureShell()
+                } else {
+                    remote.refresh()
+                }
             }
         case EventType.transfers:
             transfers = event.jobs
@@ -294,8 +329,85 @@ final class SessionModel: ObservableObject, Identifiable {
             if !event.path.isEmpty && event.path == local.path {
                 local.refresh()
             }
+        case EventType.terminalOutput:
+            if let t = event.terminal {
+                shells[t.terminalID]?.receive(t.data)
+            }
+        case EventType.terminalClosed:
+            if let t = event.terminal {
+                shells[t.terminalID]?.ended(t.text)
+            }
         default:
             break
+        }
+    }
+
+    // MARK: - Terminals
+
+    func registerTerminal(_ terminal: TerminalModel, coreID: String) {
+        shells[coreID] = terminal
+        objectWillChange.send()
+    }
+
+    func unregisterTerminal(_ coreID: String) {
+        shells[coreID] = nil
+        objectWillChange.send()
+    }
+
+    /// Opens a terminal: a tab in an SSH session, a window for an SFTP session.
+    func openTerminal() {
+        guard canOpenTerminal else {
+            return
+        }
+        if isTerminalSession {
+            newTerminal()
+        } else {
+            app.terminalWindows.open(session: self)
+        }
+    }
+
+    /// Adds a terminal tab to an SSH session and starts its shell.
+    func newTerminal() {
+        let t = TerminalModel(session: self)
+        terminals.append(t)
+        selectedTerminal = t.id
+        t.start()
+    }
+
+    func closeTerminal(_ terminal: TerminalModel) {
+        terminal.close()
+        let index = terminals.firstIndex(where: { $0.id == terminal.id })
+        terminals.removeAll(where: { $0.id == terminal.id })
+        if selectedTerminal == terminal.id {
+            if let i = index, !terminals.isEmpty {
+                selectedTerminal = terminals[min(i, terminals.count - 1)].id
+            } else {
+                selectedTerminal = terminals.first?.id
+            }
+        }
+    }
+
+    /// After connecting an SSH session: the first terminal, or a new shell
+    /// in the shown terminal if none is running (it ended with the old
+    /// connection).
+    private func ensureShell() {
+        guard isConnected else {
+            return
+        }
+        if terminals.isEmpty {
+            newTerminal()
+        } else if !terminals.contains(where: { $0.isRunning }), let t = selectedTerminalModel {
+            t.restart()
+        }
+    }
+
+    /// Ends the shells when the session closes (the core ends them anyway).
+    func closeTerminals() {
+        for t in terminals {
+            t.close()
+        }
+        for t in shells.values {
+            t.close()
         }
     }
 

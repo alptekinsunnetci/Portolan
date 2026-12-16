@@ -7,7 +7,7 @@ import SwiftUI
 /// Takes the README screenshots (debug builds only; release builds do not
 /// contain this file's code). Started by .github/workflows/screenshots.yml:
 ///
-///     MSC_SCREENSHOTS=<folder> MSC_SCREENSHOT_SET=full|main|unlock|clicks macSFTPClient
+///     MSC_SCREENSHOTS=<folder> MSC_SCREENSHOT_SET=full|main|unlock|clicks|terminal macSFTPClient
 ///
 /// It needs tools/demoserver on 127.0.0.1:2222 (user and password "demo")
 /// with its sample site, and example.com pointing at 127.0.0.1.
@@ -41,8 +41,9 @@ enum ScreenshotTour {
             log("no main window")
             return
         }
-        // The mouse checks keep the window on the runner's 1024 x 768 screen.
-        if set == "clicks" {
+        // The mouse and terminal checks keep the window on the runner's
+        // 1024 x 768 screen.
+        if set == "clicks" || set == "terminal" {
             place(window, width: 1010, height: 700)
         } else {
             place(window, width: 1280, height: 800)
@@ -82,6 +83,10 @@ enum ScreenshotTour {
         _ = await waitFor(seconds: 10, { session.remote.path == remoteSite && !session.remote.loading ? true : nil })
         if set == "clicks" {
             await ClickTest.run(window: window, session: session, outputDir: outputDir)
+            return
+        }
+        if set == "terminal" {
+            await TerminalTest.run(window: window, session: session, outputDir: outputDir)
             return
         }
 
@@ -133,6 +138,11 @@ enum ScreenshotTour {
         } else {
             log("no editor window")
         }
+
+        // An SSH session with its terminal.
+        await TerminalTest.readmeShot(window: window)
+        app.sidebarSelection = .session(session.id)
+        await pause(1)
 
         // Connection settings.
         app.editProfile(profile)
@@ -196,7 +206,14 @@ enum ScreenshotTour {
         staging.authType = AuthKind.key
         staging.keyPath = NSHomeDirectory() + "/.ssh/id_ed25519"
 
-        for p in [site, shop, blog, staging] {
+        var shell = Profile()
+        shell.name = "example.com (SSH)"
+        shell.protocolID = Proto.ssh
+        shell.host = "example.com"
+        shell.port = 2222
+        shell.user = "demo"
+
+        for p in [site, shell, shop, blog, staging] {
             do {
                 let _: Profile = try await Core.shared.call("profiles.save", ProfileParams(profile: p))
             } catch {
@@ -207,7 +224,7 @@ enum ScreenshotTour {
     }
 
     /// Answers the password and host key sheets the way a user would.
-    private static func answerSheets() {
+    static func answerSheets() {
         let app = AppModel.shared
         guard let sheet = app.currentSheet else {
             return
@@ -239,6 +256,7 @@ enum ScreenshotTour {
         return NSApp.windows.first(where: { w in
             w.isVisible && w.sheetParent == nil && !(w is NSPanel)
                 && !(w.windowController is EditorWindowController)
+                && !(w.windowController is TerminalWindowController)
         })
     }
 

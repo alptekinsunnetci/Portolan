@@ -136,6 +136,18 @@ var catalogEN = map[string]string{
 	"Not: Bu bağlantı kayıtlı olmadığından eşitleme kuralları yalnızca bu oturum boyunca geçerli.":                                                 "Note: This connection is not saved, so its sync rules apply only to this session.",
 	"%s Baştan karşılaştırma istendi": "%s Full comparison requested",
 
+	// core/bridge/terminal.go
+	"Terminal bulunamadı.": "Terminal not found.",
+	"Terminal yalnızca SFTP ve SSH bağlantılarında açılabilir.": "A terminal can only be opened on SFTP and SSH connections.",
+	"Bu terminal zaten açık.":                                   "This terminal is already open.",
+	"Terminal açılamadı: %v":                                    "Could not open the terminal: %v",
+	"Terminal açıldı.":                                          "Terminal opened.",
+	"Oturum sona erdi.":                                         "Session ended.",
+	"Oturum sona erdi (çıkış kodu %d).":                         "Session ended (exit code %d).",
+	"Bağlantı kesildi.":                                         "The connection was closed.",
+	"Terminal kapandı: %s":                                      "Terminal closed: %s",
+	"Terminale yazılamadı: %v":                                  "Could not write to the terminal: %v",
+
 	// core/bridge/transfers.go
 	"Tamamlandı: %s (%d dosya, %s, %s)": "Completed: %s (%d files, %s, %s)",
 	"BAŞARISIZ: %s: %v":                 "FAILED: %s: %v",

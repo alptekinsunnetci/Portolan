@@ -153,7 +153,7 @@ func ruleIn(r SyncRule) syncer.Rule {
 func profileOut(p *config.Profile) Profile {
 	proto := protocolOf(p)
 	auth := AuthPassword
-	if proto == ProtoSFTP && p.AuthType == AuthKey {
+	if remote.IsSSH(proto) && p.AuthType == AuthKey {
 		auth = AuthKey
 	}
 	sub := p.User + "@" + p.Host
@@ -204,7 +204,7 @@ func profileIn(in Profile) (config.Profile, error) {
 	}
 	host = strings.Trim(host, "[]")
 	user := strings.TrimSpace(in.User)
-	isKey := proto == ProtoSFTP && in.AuthType == AuthKey
+	isKey := remote.IsSSH(proto) && in.AuthType == AuthKey
 	keyPath := strings.TrimSpace(in.KeyPath)
 	switch {
 	case host == "":
@@ -238,7 +238,10 @@ func profileIn(in Profile) (config.Profile, error) {
 		LocalDir:     strings.TrimSpace(in.LocalDir),
 		RemoteDir:    strings.TrimSpace(in.RemoteDir),
 	}
-	if in.SyncRules != nil {
+	if proto == remote.ProtoSSH {
+		// A terminal connection has no file panes and nothing to sync.
+		p.LocalDir, p.RemoteDir = "", ""
+	} else if in.SyncRules != nil {
 		p.SyncRules = make([]syncer.Rule, 0, len(in.SyncRules))
 		for _, r := range in.SyncRules {
 			rule := ruleIn(r)

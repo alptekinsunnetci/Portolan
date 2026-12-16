@@ -14,6 +14,14 @@ struct AppCommands: Commands {
 
     private var fileCommandsDisabled: Bool {
         return mainCommandsDisabled || model.editorIsKey || model.selectedSession == nil
+            || model.selectedSession?.isTerminalSession == true
+    }
+
+    private var terminalDisabled: Bool {
+        guard !mainCommandsDisabled, let s = model.selectedSession else {
+            return true
+        }
+        return !Proto.isSSH(s.info?.protocolID ?? s.profile.protocolID)
     }
 
     var body: some Commands {
@@ -35,6 +43,12 @@ struct AppCommands: Commands {
             }
             .keyboardShortcut("o", modifiers: [.command])
             .disabled(mainCommandsDisabled || model.selectedProfile == nil)
+
+            Button(L("Yeni terminal")) {
+                model.openTerminalForSelectedSession()
+            }
+            .keyboardShortcut("t", modifiers: [.command])
+            .disabled(terminalDisabled)
         }
 
         CommandGroup(replacing: .saveItem) {

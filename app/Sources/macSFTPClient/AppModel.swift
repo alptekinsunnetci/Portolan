@@ -93,6 +93,7 @@ final class AppModel: ObservableObject {
     }
 
     let editors = EditorManager()
+    let terminalWindows = TerminalWindowManager()
     private var eventTask: Task<Void, Never>?
 
     private init() {
@@ -158,7 +159,8 @@ final class AppModel: ObservableObject {
                     return false
                 })
             case EventType.session, EventType.transfers, EventType.sync, EventType.log,
-                 EventType.remoteChanged, EventType.localChanged:
+                 EventType.remoteChanged, EventType.localChanged,
+                 EventType.terminalOutput, EventType.terminalClosed:
                 if let s = session(coreID: event.sessionID) {
                     s.handle(event)
                 }
@@ -481,6 +483,10 @@ final class AppModel: ObservableObject {
         if running > 0 {
             notes.append(L("%ld otomatik eşitleme duracak.", running))
         }
+        let shells = session.runningTerminalCount
+        if shells > 0 {
+            notes.append(L("%ld terminal kapanacak.", shells))
+        }
         if !notes.isEmpty {
             let ok = await Dialogs.confirm(title: L("Oturumu kapat"),
                                            message: L("“%@” oturumunda:\n\n%@\n\nKapatılsın mı?", session.title, notes.joined(separator: "\n")),
@@ -493,6 +499,8 @@ final class AppModel: ObservableObject {
         guard editorsClosed else {
             return
         }
+        terminalWindows.closeWindows(of: session)
+        session.closeTerminals()
         session.markClosed()
         let coreID = session.coreID
         sessions.removeAll(where: { $0.id == session.id })
@@ -522,6 +530,11 @@ final class AppModel: ObservableObject {
             return
         }
         Task { await self.close(s) }
+    }
+
+    /// Opens a terminal on the selected session (a tab or a window).
+    func openTerminalForSelectedSession() {
+        selectedSession?.openTerminal()
     }
 
     func connectSelectedProfile() {
@@ -555,11 +568,16 @@ final class AppModel: ObservableObject {
         }
         var active = 0
         var running = 0
+        var shells = 0
         for s in sessions {
             active += s.transfers.filter { job in job.active }.count
             running += s.syncRules.filter { rule in rule.running }.count
+            shells += s.runningTerminalCount
         }
         var notes: [String] = []
+        if shells > 0 {
+            notes.append(L("%ld terminal kapanacak.", shells))
+        }
         if active > 0 {
             notes.append(L("%ld aktarım bekliyor veya sürüyor; iptal edilecek.", active))
         }

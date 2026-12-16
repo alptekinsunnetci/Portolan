@@ -1,11 +1,13 @@
 # Copyright (c) 2026 <Alptekin Sünnetci - https://alptekin.sunnetci.net>
 #
-# Mouse checks for the file tables: a debug build clicks, double-clicks,
-# right-clicks and drags rows of both panes while connected to
-# tools/demoserver (app/Sources/macSFTPClient/Debug/ClickTest.swift) and
-# fails on any FAIL.
+# UI checks of a debug build connected to tools/demoserver; any FAIL fails
+# the run:
+#  - mouse: clicks, double-clicks, right-clicks and drags rows of both file
+#    panes (app/Sources/macSFTPClient/Debug/ClickTest.swift);
+#  - terminal: types into terminals of an SFTP and an SSH session, against
+#    the demo server's simulated shell (Debug/TerminalTest.swift).
 
-name: Click test
+name: UI tests
 
 on:
   push:
@@ -64,6 +66,29 @@ jobs:
           cat "$OUT/clicks.txt"
           test -s "$OUT/clicks.txt"
           ! grep -q '^FAIL' "$OUT/clicks.txt"
+      - name: Terminal test
+        if: always()
+        run: |
+          APP="$PWD/build/macSFTPClient.app/Contents/MacOS/macSFTPClient"
+          OUT="$PWD/clicks/terminal"
+          mkdir -p "$OUT"
+          MSC_SCREENSHOTS="$OUT" MSC_SCREENSHOT_SET=terminal "$APP" -AppleLanguages "(en)" 2>"$OUT/app.log" &
+          pid=$!
+          for _ in $(seq 1 240); do
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+          done
+          if kill -0 "$pid" 2>/dev/null; then
+            echo "timed out"
+            screencapture -x "$OUT/timeout.png" || true
+            kill "$pid" || true
+          fi
+          wait "$pid" || echo "exit status $?"
+          cat "$OUT/app.log"
+          echo "------"
+          cat "$OUT/terminal.txt"
+          test -s "$OUT/terminal.txt"
+          ! grep -q '^FAIL' "$OUT/terminal.txt"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -125,6 +125,11 @@ struct SessionMenu: View {
             }
             .disabled(session.connecting)
         }
+        if session.canOpenTerminal {
+            Button(L("Yeni terminal")) {
+                session.openTerminal()
+            }
+        }
         Button(L("Aynı bağlantıyla yeni oturum")) {
             model.connect(model.profile(id: session.profile.id) ?? session.profile)
         }
@@ -180,9 +185,18 @@ struct SessionRow: View {
 struct ProfileRow: View {
     let profile: Profile
 
+    static func icon(_ proto: String) -> String {
+        switch proto {
+        case Proto.sftp: return "lock.fill"
+        case Proto.ssh: return "terminal"
+        case Proto.ftp: return "network"
+        default: return "lock.shield"
+        }
+    }
+
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: profile.protocolID == Proto.sftp ? "lock.fill" : (profile.protocolID == Proto.ftp ? "network" : "lock.shield"))
+            Image(systemName: ProfileRow.icon(profile.protocolID))
                 .foregroundColor(profile.protocolID == Proto.ftp ? .orange : .secondary)
                 .frame(width: 14)
             VStack(alignment: .leading, spacing: 1) {
