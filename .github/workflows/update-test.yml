@@ -1,7 +1,8 @@
 # Copyright (c) 2026 <Alptekin Sünnetci - https://alptekin.sunnetci.net>
 #
-# End-to-end check of the in-app update: a debug build numbered 1.1.9
-# updates itself, without a click, from the newest release on GitHub
+# End-to-end check of the in-app update: a debug build numbered 1.1.9 (or
+# the version given when started by hand, in the language given) updates
+# itself, without a click, from the newest release on GitHub
 # (PORTOLAN_UPDATE_TEST, app/Sources/Portolan/Update/Updater.swift). It
 # checks, downloads and verifies the disk image, puts the new app in place
 # of itself and opens it. The run fails unless the app in the folder is
@@ -20,6 +21,15 @@ on:
       - "core/bridge/update.go"
       - ".github/workflows/update-test.yml"
   workflow_dispatch:
+    inputs:
+      from:
+        description: "Version the test app pretends to be (older than the newest release)"
+        required: false
+        default: "1.1.9"
+      language:
+        description: "Language of the app: en, tr, de, ru or az"
+        required: false
+        default: "en"
 
 permissions:
   contents: read
@@ -27,6 +37,9 @@ permissions:
 jobs:
   update:
     runs-on: macos-15
+    env:
+      FROM_VERSION: ${{ inputs.from || '1.1.9' }}
+      APP_LANGUAGE: ${{ inputs.language || 'en' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -34,7 +47,10 @@ jobs:
           go-version-file: go.mod
       - name: Build an older version (debug)
         run: |
-          sed -i '' -E 's/^([[:space:]]*Version = )"[^"]*"/\1"1.1.9"/' core/appinfo/appinfo.go
+          case "$FROM_VERSION" in
+            *[!0-9.]* | "") echo "bad version: $FROM_VERSION"; exit 1 ;;
+          esac
+          sed -i '' -E 's/^([[:space:]]*Version = )"[^"]*"/\1"'"$FROM_VERSION"'"/' core/appinfo/appinfo.go
           grep -n 'Version = ' core/appinfo/appinfo.go
           bash scripts/build.sh --debug --skip-dmg
       - name: Update itself
@@ -44,7 +60,11 @@ jobs:
           OUT="$PWD/update-test"
           mkdir -p "$APPS" "$OUT"
           ditto build/Portolan.app "$APP"
-          PORTOLAN_UPDATE_TEST="$OUT" "$APP/Contents/MacOS/Portolan" -AppleLanguages "(en)" 2>"$OUT/app.log" &
+          case "$APP_LANGUAGE" in
+            en | tr | de | ru | az) ;;
+            *) echo "bad language: $APP_LANGUAGE"; exit 1 ;;
+          esac
+          PORTOLAN_UPDATE_TEST="$OUT" "$APP/Contents/MacOS/Portolan" -AppleLanguages "($APP_LANGUAGE)" 2>"$OUT/app.log" &
           pid=$!
           for _ in $(seq 1 600); do
             kill -0 "$pid" 2>/dev/null || break
