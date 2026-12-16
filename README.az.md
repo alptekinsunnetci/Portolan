@@ -8,7 +8,7 @@ Adını orta əsr dənizçilərinin limandan limana yol tapmaq üçün istifadə
 
 ![Əsas pəncərə](docs/images/main-az.png)
 
-Versiya **1.1** · macOS 13 Ventura və ya daha yeni · Apple silicon və Intel (universal proqram) · Go şəbəkə nüvəli SwiftUI proqramı; başqa icra mühiti quraşdırmaq lazım deyil
+Versiya **1.2** · macOS 13 Ventura və ya daha yeni · Apple silicon və Intel (universal proqram) · Go şəbəkə nüvəli SwiftUI proqramı; başqa icra mühiti quraşdırmaq lazım deyil
 
 Windows versiyası: [netio.winSftpClient](https://github.com/alptekinsunnetci/winSftpClient).
 

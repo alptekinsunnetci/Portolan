@@ -8,7 +8,7 @@ Adını, Orta Çağ denizcilerinin limandan limana yol bulmak için kullandığ�
 
 ![Ana pencere](docs/images/main-tr.png)
 
-Sürüm **1.1** · macOS 13 Ventura ve üstü · Apple silicon ve Intel (universal uygulama) · Go ağ çekirdekli SwiftUI uygulaması; başka bir çalışma zamanı kurmak gerekmez
+Sürüm **1.2** · macOS 13 Ventura ve üstü · Apple silicon ve Intel (universal uygulama) · Go ağ çekirdekli SwiftUI uygulaması; başka bir çalışma zamanı kurmak gerekmez
 
 Windows sürümü: [netio.winSftpClient](https://github.com/alptekinsunnetci/winSftpClient).
 
