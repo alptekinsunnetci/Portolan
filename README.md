@@ -281,7 +281,7 @@ Portolan is licensed under the [Apache License 2.0 with the Commons Clause](LICE
 
 The license text is binding; this summary is only for convenience. Third-party libraries used by the program keep their own licenses.
 
-Their license texts ship with the app, in `Portolan.app/Contents/Resources/Acknowledgements.txt`.
+Their license texts ship with the app: in **Portolan > About Portolan > Licenses**, next to Portolan's own license, and in `Portolan.app/Contents/Resources/Acknowledgements.txt`.
 
 ---
 

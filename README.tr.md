@@ -281,7 +281,7 @@ Portolan, [Commons Clause koşullu Apache License 2.0](LICENSE) ile lisanslanmı
 
 Bağlayıcı olan lisans metnidir; bu özet yalnızca kolaylık içindir. Programın kullandığı üçüncü taraf kütüphaneler kendi lisanslarına tabidir.
 
-Bu kütüphanelerin lisans metinleri uygulamayla birlikte gelir: `Portolan.app/Contents/Resources/Acknowledgements.txt`.
+Bu kütüphanelerin lisans metinleri uygulamayla birlikte gelir: Portolan'ın kendi lisansıyla birlikte **Portolan > Portolan hakkında > Lisanslar** altında ve `Portolan.app/Contents/Resources/Acknowledgements.txt` dosyasında.
 
 ---
 

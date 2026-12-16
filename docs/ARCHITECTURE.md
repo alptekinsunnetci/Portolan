@@ -37,11 +37,11 @@ resources/        Info.plist template, AppIcon.icns, translations of the app's t
 tools/genstrings/ turns resources/i18n into <lang>.lproj/Localizable.strings
 tools/mkicns/     draws the app icon
 tools/demoserver/ local SFTP/SSH server with a sample site and a simulated shell, for trying the app and for screenshots
-tools/notices/    writes Acknowledgements.txt (licenses of the Go modules and Swift packages in the app)
+tools/notices/    writes Acknowledgements.txt and .json (licenses of the Go modules and Swift packages in the app)
 scripts/build.sh  builds everything into build/Portolan.app and a .dmg
 .github/workflows/build.yml        Go tests (Linux, macOS), universal app and .dmg; draft release for v* tags
 .github/workflows/screenshots.yml  README screenshots (manual run)
-.github/workflows/clicks.yml       UI tests: file tables and terminal (pushes to main that touch the app, or manual run)
+.github/workflows/clicks.yml       UI tests: file tables, terminal, About window (pushes to main that touch the app, or manual run)
 ```
 
 ## Screenshots
@@ -257,4 +257,7 @@ system, which cannot run SwiftTerm's build plugin, so a universal build makes
 one binary per architecture and joins them with `lipo`. `tools/notices` then
 writes `Contents/Resources/Acknowledgements.txt` with the license of every
 Go module linked into the core and of every Swift package; the build fails if
-one is missing.
+one is missing. It also writes them as `Acknowledgements.json`, with the
+SPDX identifier of each license it recognizes, and the build copies the
+app's own `LICENSE` next to it as `LICENSE.txt`: the Licenses window of the
+About box (`app/Sources/Portolan/About`) shows both.

@@ -4,9 +4,12 @@
 // the app contains: Go, the Go modules linked into the core and the Swift
 // packages linked into the app. scripts/build.sh puts the result into the
 // app bundle as Contents/Resources/Acknowledgements.txt, because the MIT,
-// BSD and ISC licenses ask for their notice in every copy.
+// BSD and ISC licenses ask for their notice in every copy. With -json it
+// also writes them as JSON, which the Licenses window of the About box
+// reads: [{"name", "version", "kind", "text"}], kind being an SPDX
+// identifier such as "BSD-3-Clause" or "" if the text is not recognized.
 //
-//	go run ./tools/notices -swift app/.build/checkouts -out Acknowledgements.txt
+//	go run ./tools/notices -swift app/.build/checkouts -out Acknowledgements.txt -json Acknowledgements.json
 package main
 
 import (
@@ -31,22 +34,33 @@ var swiftPackages = []string{"SwiftTerm"}
 
 func main() {
 	out := flag.String("out", "", "output file (default: standard output)")
+	jsonOut := flag.String("json", "", "also write the notices as JSON to this file")
 	swiftDir := flag.String("swift", "app/.build/checkouts", "SwiftPM checkouts folder")
 	pkg := flag.String("pkg", "./core/cbridge", "Go package linked into the app")
 	flag.Parse()
 
-	text, err := build(*pkg, *swiftDir)
-	if err != nil {
+	fail := func(err error) {
 		fmt.Fprintln(os.Stderr, "notices:", err)
 		os.Exit(1)
 	}
+	all, err := collect(*pkg, *swiftDir)
+	if err != nil {
+		fail(err)
+	}
+	text := render(all)
 	if *out == "" {
 		os.Stdout.WriteString(text)
-		return
+	} else if err := os.WriteFile(*out, []byte(text), 0o644); err != nil {
+		fail(err)
 	}
-	if err := os.WriteFile(*out, []byte(text), 0o644); err != nil {
-		fmt.Fprintln(os.Stderr, "notices:", err)
-		os.Exit(1)
+	if *jsonOut != "" {
+		b, err := renderJSON(all)
+		if err != nil {
+			fail(err)
+		}
+		if err := os.WriteFile(*jsonOut, b, 0o644); err != nil {
+			fail(err)
+		}
 	}
 }
 
@@ -56,26 +70,83 @@ type notice struct {
 	license string // text
 }
 
+// build returns the notices as text.
 func build(pkg, swiftDir string) (string, error) {
+	all, err := collect(pkg, swiftDir)
+	if err != nil {
+		return "", err
+	}
+	return render(all), nil
+}
+
+// collect gathers the notices: Go first, then the Go modules by path, then
+// the Swift packages.
+func collect(pkg, swiftDir string) ([]notice, error) {
 	var all []notice
 	goNotice, err := goLicense()
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	all = append(all, goNotice)
 	mods, err := goModules(pkg)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	all = append(all, mods...)
 	for _, name := range swiftPackages {
 		n, err := swiftPackage(swiftDir, name)
 		if err != nil {
-			return "", err
+			return nil, err
 		}
 		all = append(all, n)
 	}
+	return all, nil
+}
 
+// jsonNotice is one entry of the JSON output.
+type jsonNotice struct {
+	Name    string `json:"name"`
+	Version string `json:"version"`
+	Kind    string `json:"kind"`
+	Text    string `json:"text"`
+}
+
+func renderJSON(all []notice) ([]byte, error) {
+	list := make([]jsonNotice, 0, len(all))
+	for _, n := range all {
+		text := strings.TrimSpace(strings.ReplaceAll(n.license, "\r\n", "\n"))
+		list = append(list, jsonNotice{Name: n.name, Version: n.version, Kind: licenseKind(text), Text: text})
+	}
+	b, err := json.MarshalIndent(list, "", "  ")
+	if err != nil {
+		return nil, err
+	}
+	return append(b, '\n'), nil
+}
+
+// licenseKind recognizes the common permissive licenses by their wording
+// and returns their SPDX identifier, or "".
+func licenseKind(text string) string {
+	t := strings.Join(strings.Fields(text), " ")
+	switch {
+	case strings.Contains(t, "Apache License") && strings.Contains(t, "Version 2.0"):
+		return "Apache-2.0"
+	case strings.Contains(t, "Permission is hereby granted, free of charge"):
+		return "MIT"
+	case strings.Contains(t, "Permission to use, copy, modify, and/or distribute this software for any purpose"),
+		strings.Contains(t, "Permission to use, copy, modify, and distribute this software for any purpose"):
+		return "ISC"
+	case strings.Contains(t, "Redistribution and use in source and binary forms"):
+		if strings.Contains(t, "endorse or promote products") {
+			return "BSD-3-Clause"
+		}
+		return "BSD-2-Clause"
+	}
+	return ""
+}
+
+// render writes the notices as plain text.
+func render(all []notice) string {
 	var b strings.Builder
 	b.WriteString("Portolan contains the following third-party software. Their\n" +
 		"licenses ask for these notices to be included with every copy.\n")
@@ -86,7 +157,7 @@ func build(pkg, swiftDir string) (string, error) {
 		}
 		fmt.Fprintf(&b, "\n%s\n%s\n\n%s\n", title, strings.Repeat("=", len([]rune(title))), strings.TrimSpace(n.license))
 	}
-	return b.String(), nil
+	return b.String()
 }
 
 // goLicense is the license of the Go runtime and standard library.

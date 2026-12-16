@@ -48,29 +48,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return core.isEmpty ? "1.0" : core
     }
 
+    /// Portolan > About Portolan (About/AboutWindow.swift).
     static func showAbout() {
-        let credits = NSMutableAttributedString()
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = .center
-        let baseAttributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 11),
-            .foregroundColor: NSColor.labelColor,
-            .paragraphStyle: paragraph,
-        ]
-        credits.append(NSAttributedString(string: L("Çoklu oturum destekli SFTP / FTP / FTPS istemcisi, SSH terminali ve Uzak Masaüstü (RDP) istemcisi: aktarım kuyruğu, uzak dosya düzenleme ve otomatik klasör eşitleme.") + "\n\n",
-                                          attributes: baseAttributes))
-        credits.append(NSAttributedString(string: "© 2026 Alptekin Sünnetci\n", attributes: baseAttributes))
-        var linkAttributes = baseAttributes
-        if let url = URL(string: "https://alptekin.sunnetci.net") {
-            linkAttributes[.link] = url
-        }
-        credits.append(NSAttributedString(string: "https://alptekin.sunnetci.net", attributes: linkAttributes))
-
-        NSApp.orderFrontStandardAboutPanel(options: [
-            NSApplication.AboutPanelOptionKey.credits: credits,
-            NSApplication.AboutPanelOptionKey.applicationVersion: appVersion,
-        ])
-        NSApp.activate(ignoringOtherApps: true)
+        AboutWindow.show()
     }
 
     static func openProjectPage() {

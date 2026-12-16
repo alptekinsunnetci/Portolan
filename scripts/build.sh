@@ -248,9 +248,12 @@ for dir in "$BUILD"/lproj/*.lproj; do
 done
 
 # The notices of Go, the Go modules and SwiftTerm, which their licenses ask
-# to include with the app.
-go run ./tools/notices -swift app/.build/checkouts -out "$APP/Contents/Resources/Acknowledgements.txt" ||
+# to include with the app: as text, and as JSON for the Licenses window of
+# the About box, which also shows the app's own license.
+go run ./tools/notices -swift app/.build/checkouts -out "$APP/Contents/Resources/Acknowledgements.txt" \
+	-json "$APP/Contents/Resources/Acknowledgements.json" ||
 	die "cannot collect the third-party license notices"
+cp LICENSE "$APP/Contents/Resources/LICENSE.txt"
 
 # ------------------------------------------------------------ 7. checks
 
@@ -265,6 +268,8 @@ done
 [ "$(plutil -extract CFBundleExecutable raw -o - "$APP/Contents/Info.plist")" = "$APP_NAME" ] ||
 	die "CFBundleExecutable in Info.plist is not $APP_NAME"
 grep -q '^SwiftTerm' "$APP/Contents/Resources/Acknowledgements.txt" || die "Acknowledgements.txt lacks SwiftTerm"
+grep -q '"name": *"SwiftTerm"' "$APP/Contents/Resources/Acknowledgements.json" || die "Acknowledgements.json lacks SwiftTerm"
+[ -s "$APP/Contents/Resources/LICENSE.txt" ] || die "LICENSE.txt is missing"
 echo "    Info.plist and $STRINGS_COUNT .strings files OK; binary: $(lipo -archs "$APP/Contents/MacOS/$APP_NAME")"
 
 # ------------------------------------------------------------- 8. signing

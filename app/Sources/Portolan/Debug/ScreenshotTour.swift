@@ -7,7 +7,7 @@ import SwiftUI
 /// Takes the README screenshots (debug builds only; release builds do not
 /// contain this file's code). Started by .github/workflows/screenshots.yml:
 ///
-///     MSC_SCREENSHOTS=<folder> MSC_SCREENSHOT_SET=full|main|unlock|clicks|terminal Portolan
+///     MSC_SCREENSHOTS=<folder> MSC_SCREENSHOT_SET=full|main|unlock|clicks|terminal|about Portolan
 ///
 /// It needs tools/demoserver on 127.0.0.1:2222 (user and password "demo")
 /// with its sample site, and example.com pointing at 127.0.0.1.
@@ -51,6 +51,10 @@ enum ScreenshotTour {
         }
         await pause(1.5)
 
+        if set == "about" {
+            await AboutTest.run(outputDir: outputDir)
+            return
+        }
         if set == "unlock" {
             await capture(window, "unlock")
             return

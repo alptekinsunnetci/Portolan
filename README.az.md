@@ -281,7 +281,7 @@ Portolan [Commons Clause şərti ilə Apache License 2.0](LICENSE) lisenziyası 
 
 Hüquqi qüvvəyə lisenziya mətni malikdir; bu xülasə yalnız rahatlıq üçündür. Proqramın istifadə etdiyi üçüncü tərəf kitabxanaları öz lisenziyalarına tabedir.
 
-Onların lisenziya mətnləri tətbiqlə birlikdə gəlir: `Portolan.app/Contents/Resources/Acknowledgements.txt`.
+Onların lisenziya mətnləri tətbiqlə birlikdə gəlir: Portolan-ın öz lisenziyası ilə birlikdə **Portolan > Portolan haqqında > Lisenziyalar** bölməsində və `Portolan.app/Contents/Resources/Acknowledgements.txt` faylında.
 
 ---
 

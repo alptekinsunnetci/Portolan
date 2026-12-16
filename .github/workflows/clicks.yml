@@ -5,7 +5,9 @@
 #  - mouse: clicks, double-clicks, right-clicks and drags rows of both file
 #    panes (app/Sources/Portolan/Debug/ClickTest.swift);
 #  - terminal: types into terminals of an SFTP and an SSH session, against
-#    the demo server's simulated shell (Debug/TerminalTest.swift).
+#    the demo server's simulated shell (Debug/TerminalTest.swift);
+#  - about: opens the About and Licenses windows in every language, checks
+#    what they show and takes their pictures (Debug/AboutTest.swift).
 
 name: UI tests
 
@@ -89,6 +91,35 @@ jobs:
           cat "$OUT/terminal.txt"
           test -s "$OUT/terminal.txt"
           ! grep -q '^FAIL' "$OUT/terminal.txt"
+      - name: About window
+        if: always()
+        run: |
+          APP="$PWD/build/Portolan.app/Contents/MacOS/Portolan"
+          OUT="$PWD/clicks/about"
+          mkdir -p "$OUT"
+          status=0
+          for lang in en tr de ru az; do
+            echo "::group::about $lang"
+            MSC_SCREENSHOTS="$OUT" MSC_SCREENSHOT_SET=about "$APP" -AppleLanguages "($lang)" 2>"$OUT/app-$lang.log" &
+            pid=$!
+            for _ in $(seq 1 90); do
+              kill -0 "$pid" 2>/dev/null || break
+              sleep 1
+            done
+            if kill -0 "$pid" 2>/dev/null; then
+              echo "timed out"
+              screencapture -x "$OUT/timeout-$lang.png" || true
+              kill "$pid" || true
+            fi
+            wait "$pid" || echo "exit status $?"
+            cat "$OUT/app-$lang.log"
+            echo "::endgroup::"
+            echo "--- $lang"
+            cat "$OUT/about-$lang.txt" || status=1
+            test -s "$OUT/about-$lang.txt" || status=1
+            ! grep -q '^FAIL' "$OUT/about-$lang.txt" || status=1
+          done
+          exit $status
       - uses: actions/upload-artifact@v7
         if: always()
         with:
