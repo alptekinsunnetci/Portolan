@@ -1,6 +1,7 @@
 // Copyright (c) 2026 <Alptekin Sünnetci - https://alptekin.sunnetci.net>
 
 import AppKit
+import Combine
 import SwiftUI
 
 /// Keeps Portolan up to date. The Go core (core/update) does the work:
@@ -260,6 +261,17 @@ final class Updater: ObservableObject {
 // MARK: - End-to-end test
 
 extension Updater {
+    /// Watches the phases during the test: the last steps (ready,
+    /// installing, quitting) can pass faster than any polling.
+    private static var testWatch: AnyCancellable?
+
+    /// Appends a line to update.txt and to stderr.
+    nonisolated private static func testRecord(_ line: String, to log: String) {
+        FileHandle.standardError.write(Data(("[update] " + line + "\n").utf8))
+        let old = (try? String(contentsOfFile: log, encoding: .utf8)) ?? ""
+        try? (old + line + "\n").write(toFile: log, atomically: true, encoding: .utf8)
+    }
+
     /// The check of .github/workflows/update-test.yml: a debug build with a
     /// lower version number updates itself from the real newest release on
     /// GitHub, without a click. PORTOLAN_UPDATE_TEST names a folder for
@@ -270,20 +282,15 @@ extension Updater {
         ScreenshotTour.outputDir = folder
         try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
         let log = (folder as NSString).appendingPathComponent("update.txt")
-        func record(_ line: String) {
-            FileHandle.standardError.write(Data(("[update] " + line + "\n").utf8))
-            let old = (try? String(contentsOfFile: log, encoding: .utf8)) ?? ""
-            try? (old + line + "\n").write(toFile: log, atomically: true, encoding: .utf8)
-        }
         func fail(_ line: String) async {
-            record("FAIL " + line)
+            Updater.testRecord("FAIL " + line, to: log)
             if let window = UpdateWindow.current {
                 await ScreenshotTour.capture(window, "update-failed")
             }
             exit(1)
         }
         Task { @MainActor in
-            record("INFO version \(AppDelegate.appVersion) at \(appPath)")
+            Updater.testRecord("INFO version \(AppDelegate.appVersion) at \(appPath)", to: log)
             await ScreenshotTour.pause(2)
             checkNow()
             let checked = await ScreenshotTour.waitFor(seconds: 60) { () -> Phase? in
@@ -298,10 +305,23 @@ extension Updater {
                 await fail("check: \(String(describing: checked))")
                 return
             }
-            record("PASS check: \(info.currentVersion) -> \(info.latestVersion), \(info.sizeText)")
+            Updater.testRecord("PASS check: \(info.currentVersion) -> \(info.latestVersion), \(info.sizeText)", to: log)
             await ScreenshotTour.pause(1)
             if let window = UpdateWindow.current {
                 await ScreenshotTour.capture(window, "update-available")
+            }
+            let latest = info.latestVersion
+            Updater.testWatch = $phase.sink { phase in
+                switch phase {
+                case .downloading:
+                    Updater.testRecord("INFO downloading", to: log)
+                case .ready:
+                    Updater.testRecord("PASS download: \(latest) verified", to: log)
+                case .installing:
+                    Updater.testRecord("INFO installing and opening \(latest)", to: log)
+                default:
+                    break
+                }
             }
             download()
             var captured = false
@@ -314,12 +334,6 @@ extension Updater {
                         captured = true
                         await ScreenshotTour.capture(window, "update-downloading")
                     }
-                case .ready, .installing:
-                    record("PASS download: \(info.latestVersion) verified; installing")
-                    // Installing ends this process (AppDelegate.relaunch).
-                    await ScreenshotTour.pause(60)
-                    await fail("still running after install: \(phase)")
-                    return
                 case .failed(let text):
                     await fail("download: \(text)")
                     return
@@ -328,6 +342,7 @@ extension Updater {
                 }
                 await ScreenshotTour.pause(0.2)
             }
+            // Installing ends this process (AppDelegate.relaunch) long before.
             await fail("timed out in \(phase)")
         }
     }
