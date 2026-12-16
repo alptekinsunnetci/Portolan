@@ -116,19 +116,29 @@ enum AboutInfo {
 
 /// The colors of the app icon: a night-blue sea, cream and gold.
 enum AboutPalette {
-    static let seaTop = Color(red: 0x1F / 255, green: 0x5C / 255, blue: 0x9E / 255)
-    static let seaBottom = Color(red: 0x0A / 255, green: 0x18 / 255, blue: 0x36 / 255)
-    static let glow = Color(red: 0x2C / 255, green: 0x77 / 255, blue: 0xC4 / 255)
-    static let cream = Color(red: 0xF3 / 255, green: 0xE4 / 255, blue: 0xC6 / 255)
-    static let gold = Color(red: 0xF7 / 255, green: 0xC7 / 255, blue: 0x5A / 255)
-    static let sky = Color(red: 0xA5 / 255, green: 0xE1 / 255, blue: 0xFF / 255)
+    static let seaTop = color(0x1F5C9E)
+    static let seaBottom = color(0x0A1836)
+    static let glow = color(0x2C77C4)
+    static let cream = color(0xF3E4C6)
+    static let gold = color(0xF7C75A)
+    static let sky = color(0xA5E1FF)
 
     /// Symbols and links in the body: the sea's blue, lighter in dark mode.
     static let tint = Color(nsColor: NSColor(name: nil) { appearance in
         let dark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-        return dark ? NSColor(srgbRed: 0x6F / 255, green: 0xB1 / 255, blue: 0xF0 / 255, alpha: 1)
-            : NSColor(srgbRed: 0x1F / 255, green: 0x5C / 255, blue: 0x9E / 255, alpha: 1)
+        return nsColor(dark ? 0x6FB1F0 : 0x1F5C9E)
     })
+
+    private static func nsColor(_ hex: Int) -> NSColor {
+        let r = CGFloat((hex >> 16) & 0xFF) / 255
+        let g = CGFloat((hex >> 8) & 0xFF) / 255
+        let b = CGFloat(hex & 0xFF) / 255
+        return NSColor(srgbRed: r, green: g, blue: b, alpha: 1)
+    }
+
+    private static func color(_ hex: Int) -> Color {
+        return Color(nsColor: nsColor(hex))
+    }
 }
 
 // MARK: - Window content
@@ -251,39 +261,7 @@ private struct AboutBackdrop: View {
             LinearGradient(colors: [AboutPalette.seaTop, AboutPalette.seaBottom],
                            startPoint: .top, endPoint: .bottom)
             Canvas { context, size in
-                let middle = CGPoint(x: size.width / 2, y: center)
-                context.fill(Path(ellipseIn: CGRect(x: middle.x - 220, y: middle.y - 170, width: 440, height: 340)),
-                             with: .radialGradient(Gradient(colors: [AboutPalette.glow.opacity(0.55), .clear]),
-                                                   center: middle, startRadius: 0, endRadius: 210))
-                let reach = hypot(max(middle.x, size.width - middle.x), max(middle.y, size.height - middle.y))
-                for i in 0..<32 {
-                    let angle = -Double.pi / 2 + 2 * Double.pi * Double(i) / 32
-                    var ray = Path()
-                    ray.move(to: middle)
-                    ray.addLine(to: CGPoint(x: middle.x + reach * cos(angle), y: middle.y + reach * sin(angle)))
-                    // Main winds in cream, half winds in gold, the rest faint.
-                    var color = AboutPalette.sky.opacity(0.07)
-                    var width: CGFloat = 0.6
-                    if i % 4 == 0 {
-                        color = AboutPalette.cream.opacity(0.16)
-                        width = 1
-                    } else if i % 2 == 0 {
-                        color = AboutPalette.gold.opacity(0.10)
-                        width = 0.7
-                    }
-                    context.stroke(ray, with: .color(color), lineWidth: width)
-                }
-                for radius in [96.0, 160.0, 250.0] {
-                    let ring = CGRect(x: middle.x - radius, y: middle.y - radius, width: 2 * radius, height: 2 * radius)
-                    context.stroke(Path(ellipseIn: ring), with: .color(AboutPalette.cream.opacity(0.08)), lineWidth: 0.8)
-                }
-                // Sixteen harbours on the middle ring.
-                for i in 0..<16 {
-                    let angle = -Double.pi / 2 + 2 * Double.pi * Double(i) / 16
-                    let p = CGPoint(x: middle.x + 160 * cos(angle), y: middle.y + 160 * sin(angle))
-                    context.fill(Path(ellipseIn: CGRect(x: p.x - 2, y: p.y - 2, width: 4, height: 4)),
-                                 with: .color(AboutPalette.gold.opacity(0.45)))
-                }
+                AboutBackdrop.draw(in: &context, size: size, centerY: center)
             }
             // A thin light line where the sea meets the window.
             VStack {
@@ -294,6 +272,61 @@ private struct AboutBackdrop: View {
             }
         }
         .accessibilityHidden(true)
+    }
+
+    /// The point at `radius` from `middle` in the direction of wind `index`
+    /// of `count`, clockwise from north.
+    nonisolated private static func point(_ middle: CGPoint, _ radius: CGFloat, _ index: Int, of count: Int) -> CGPoint {
+        let turn: CGFloat = CGFloat(index) / CGFloat(count)
+        let angle: CGFloat = 2 * CGFloat.pi * turn - CGFloat.pi / 2
+        let x: CGFloat = middle.x + radius * cos(angle)
+        let y: CGFloat = middle.y + radius * sin(angle)
+        return CGPoint(x: x, y: y)
+    }
+
+    nonisolated private static func draw(in context: inout GraphicsContext, size: CGSize, centerY: CGFloat) {
+        let middle = CGPoint(x: size.width / 2, y: centerY)
+
+        // The glow around the icon.
+        let glowRect = CGRect(x: middle.x - 220, y: middle.y - 170, width: 440, height: 340)
+        let glow = Gradient(colors: [AboutPalette.glow.opacity(0.55), Color.clear])
+        let glowShading = GraphicsContext.Shading.radialGradient(glow, center: middle, startRadius: 0, endRadius: 210)
+        context.fill(Path(ellipseIn: glowRect), with: glowShading)
+
+        // 32 rhumb lines: main winds in cream, half winds in gold, the
+        // rest faint.
+        let farX: CGFloat = max(middle.x, size.width - middle.x)
+        let farY: CGFloat = max(middle.y, size.height - middle.y)
+        let reach: CGFloat = (farX * farX + farY * farY).squareRoot()
+        for i in 0..<32 {
+            var ray = Path()
+            ray.move(to: middle)
+            ray.addLine(to: point(middle, reach, i, of: 32))
+            var color: Color = AboutPalette.sky.opacity(0.07)
+            var width: CGFloat = 0.6
+            if i % 4 == 0 {
+                color = AboutPalette.cream.opacity(0.16)
+                width = 1
+            } else if i % 2 == 0 {
+                color = AboutPalette.gold.opacity(0.10)
+                width = 0.7
+            }
+            context.stroke(ray, with: .color(color), lineWidth: width)
+        }
+
+        // Compass rings.
+        let radii: [CGFloat] = [96, 160, 250]
+        for radius in radii {
+            let ring = CGRect(x: middle.x - radius, y: middle.y - radius, width: radius * 2, height: radius * 2)
+            context.stroke(Path(ellipseIn: ring), with: .color(AboutPalette.cream.opacity(0.08)), lineWidth: 0.8)
+        }
+
+        // Sixteen harbours on the middle ring.
+        for i in 0..<16 {
+            let p = point(middle, 160, i, of: 16)
+            let dot = CGRect(x: p.x - 2, y: p.y - 2, width: 4, height: 4)
+            context.fill(Path(ellipseIn: dot), with: .color(AboutPalette.gold.opacity(0.45)))
+        }
     }
 }
 

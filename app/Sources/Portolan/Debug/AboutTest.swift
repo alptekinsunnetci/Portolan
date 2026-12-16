@@ -32,8 +32,10 @@ enum AboutTest {
         let size = about.frame.size
         record(true, "about window", "\(Int(size.width)) x \(Int(size.height))")
         // It has to fit the smallest screens Portolan runs on.
-        record(size.width >= 520 && size.width <= 640 && size.height >= 450 && size.height <= 760,
-               "about size", "\(Int(size.width)) x \(Int(size.height))")
+        let width = Int(size.width)
+        let height = Int(size.height)
+        let fits = (520...640).contains(width) && (450...760).contains(height)
+        record(fits, "about size", "\(width) x \(height)")
         record(about.isKeyWindow, "about is key", "")
         record(!AboutInfo.version.isEmpty && !AboutInfo.version.hasPrefix("__"), "version", AboutInfo.versionText)
         record(!AboutInfo.build.isEmpty, "build number", AboutInfo.build)
