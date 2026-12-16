@@ -6,9 +6,10 @@
 //	go run ./tools/mkicns [-icns resources/AppIcon.icns] [-png resources/AppIcon.png]
 //
 // The icon follows the macOS icon grid: an 824×824 rounded square
-// (superellipse) centered in the 1024×1024 canvas with a soft drop shadow,
-// a blue-to-teal gradient, and a white folder with an upload and a download
-// arrow. The 1024 master is drawn with signed distance functions, which
+// (superellipse) centered in the 1024×1024 canvas with a soft drop shadow.
+// It shows a portolan chart, after which the app is named: a compass rose
+// in a night-blue sea, inside a compass ring with sixteen gold harbours,
+// joined by rhumb lines. The 1024 master is drawn with signed distance functions, which
 // give analytic anti-aliasing; smaller sizes are area averages of it in
 // linear light. Relative paths are relative to the repository root.
 package main
@@ -391,68 +392,127 @@ func unit(v vec) vec {
 	return vec{v.X / l, v.Y / l}
 }
 
-// Geometry of the 1024 master.
+// Geometry of the 1024 master: a portolan chart. A compass rose lies in a
+// night-blue sea inside a compass ring; rhumb lines run out from it and
+// between sixteen gold harbours on the ring, as on the medieval sea charts
+// the app is named after (the harbours are the servers it connects).
 var (
 	center    = vec{512, 512}
 	bodyHalf  = 412.0 // the body is 824×824
 	bodyTop   = center.Y - bodyHalf
-	bodyColor = [2]col{hex(0x0EA5E9), hex(0x1E3A8A)} // top, bottom
+	bodyColor = [2]col{hex(0x1F5C9E), hex(0x0A1836)} // top, bottom
 
-	// The folder: a back panel with a tab, and a front panel.
-	fx0, fx1     = 236.0, 788.0
-	tabTop       = 272.0
-	backTop      = 322.0
-	frontTop     = 394.0
-	folderBottom = 752.0
-	folderR      = 44.0
-
-	backOutline = newShape(roundPolygon([]corner{
-		{vec{fx0, tabTop}, 34},
-		{vec{424, tabTop}, 22},
-		{vec{424 + (backTop - tabTop), backTop}, 22}, // 45° slope, concave
-		{vec{fx1, backTop}, folderR},
-		{vec{fx1, folderBottom}, folderR},
-		{vec{fx0, folderBottom}, folderR},
-	}))
-
-	// Upload (left) and download (right) arrows on the front panel.
-	arrowTop, arrowBottom = frontTop + 74.0, folderBottom - 66.0
-	upArrow               = newShape(arrowOutline(512-80, arrowTop, arrowBottom, true))
-	downArrow             = newShape(arrowOutline(512+80, arrowTop, arrowBottom, false))
+	ringR  = 328.0                 // the compass ring
+	ports  = ringPoints(16, ringR) // the harbours, north first
+	chords = chordList(ports)      // a rhumb line between every two harbours
+	rays   = rayList(32, 560.0)    // rhumb lines from the middle to the edge
+	points = rosePoints()          // the rose, drawn in this order
+	roseR  = 300.0                 // the longest point
 )
 
-// arrowOutline is an arrow centered on cx between y0 and y1.
-func arrowOutline(cx, y0, y1 float64, up bool) []vec {
-	const shaft, head, headLen = 25.0, 74.0, 92.0
-	tip, base, end := y0, y0+headLen, y1
-	if !up {
-		tip, base, end = y1, y1-headLen, y0
+// ringPoints returns n points on a circle of radius r around the center,
+// clockwise from north.
+func ringPoints(n int, r float64) []vec {
+	out := make([]vec, n)
+	for i := range out {
+		a := -math.Pi/2 + 2*math.Pi*float64(i)/float64(n)
+		out[i] = vec{center.X + r*math.Cos(a), center.Y + r*math.Sin(a)}
 	}
-	return roundPolygon([]corner{
-		{vec{cx, tip}, 12},
-		{vec{cx + head, base}, 10},
-		{vec{cx + shaft, base}, 8},
-		{vec{cx + shaft, end}, shaft - 0.01},
-		{vec{cx - shaft, end}, shaft - 0.01},
-		{vec{cx - shaft, base}, 8},
-		{vec{cx - head, base}, 10},
-	})
+	return out
+}
+
+type segment struct{ A, B vec }
+
+func chordList(p []vec) []segment {
+	var out []segment
+	for i := range p {
+		for j := i + 1; j < len(p); j++ {
+			out = append(out, segment{p[i], p[j]})
+		}
+	}
+	return out
+}
+
+func rayList(n int, r float64) []segment {
+	var out []segment
+	for _, p := range ringPoints(n, r) {
+		out = append(out, segment{center, p})
+	}
+	return out
+}
+
+func sdSegment(p vec, s segment) float64 {
+	ax, ay := p.X-s.A.X, p.Y-s.A.Y
+	bx, by := s.B.X-s.A.X, s.B.Y-s.A.Y
+	t := clamp01((ax*bx + ay*by) / (bx*bx + by*by))
+	return math.Hypot(ax-bx*t, ay-by*t)
+}
+
+// rosePoint is one point of the compass rose: a kite from the middle to
+// its tip, its left half lit and its right half in shade.
+type rosePoint struct {
+	kite, light shape
+	lit, shaded col
+}
+
+// rosePoints builds the 32-wind rose: 16 small points, then the 8 half
+// winds in sky blue, then the 4 main winds in cream and gold, north in
+// coral, as portolan charts mark north.
+func rosePoints() []rosePoint {
+	var out []rosePoint
+	add := func(deg, length, side float64, lit, shaded col) {
+		a := (deg - 90) * math.Pi / 180
+		at := func(angle, r float64) vec {
+			return vec{center.X + r*math.Cos(angle), center.Y + r*math.Sin(angle)}
+		}
+		tip := at(a, length)
+		left := at(a-math.Pi/4, side)
+		right := at(a+math.Pi/4, side)
+		out = append(out, rosePoint{
+			kite:  newShape([]vec{center, left, tip, right}),
+			light: newShape([]vec{center, left, tip}),
+			lit:   lit, shaded: shaded,
+		})
+	}
+	for i := 0; i < 8; i++ {
+		add(22.5+45*float64(i), 150, 34, hex(0x6F93C4), hex(0x44679A))
+	}
+	for i := 0; i < 4; i++ {
+		add(45+90*float64(i), 212, 52, hex(0xA5E1FF), hex(0x3B8FD0))
+	}
+	for i := 0; i < 4; i++ {
+		lit, shaded := hex(0xFFF5E1), hex(0xE2B467)
+		if i == 0 {
+			lit, shaded = hex(0xFF8F6B), hex(0xDE4A2E)
+		}
+		add(90*float64(i), roseR, 66, lit, shaded)
+	}
+	return out
 }
 
 func sdBody(p vec) float64 { return sdSquircle(p, center, bodyHalf, 270, 3) }
 
-func sdBack(p vec) float64 { return backOutline.sd(p) }
-
-func sdFront(p vec) float64 { return sdRoundBox(p, fx0, frontTop, fx1, folderBottom, folderR) }
-
-func sdFolder(p vec) float64 { return math.Min(sdBack(p), sdFront(p)) }
-
-func sdArrows(p vec) float64 { return math.Min(upArrow.sd(p), downArrow.sd(p)) }
-
-// bodyAt is the gradient color of the body at height y.
-func bodyAt(y float64) col {
-	return mix(bodyColor[0], bodyColor[1], smoothstep(bodyTop, bodyTop+2*bodyHalf, y))
+// sdRose is the distance to the whole rose (for its shadow).
+func sdRose(p vec) float64 {
+	d := math.Inf(1)
+	for _, rp := range points {
+		d = math.Min(d, rp.kite.sd(p))
+	}
+	return math.Min(d, math.Hypot(p.X-center.X, p.Y-center.Y)-hubR)
 }
+
+const hubR = 34.0
+
+// bodyAt is the color of the sea at p: a vertical gradient, lighter around
+// the rose.
+func bodyAt(p vec) col {
+	c := mix(bodyColor[0], bodyColor[1], smoothstep(bodyTop, bodyTop+2*bodyHalf, p.Y))
+	glow := 1 - smoothstep(0, 470, math.Hypot(p.X-center.X, p.Y-(center.Y-30)))
+	return mix(c, hex(0x2C77C4), 0.38*glow)
+}
+
+// stroke is the coverage of a line of width w at distance d from its middle.
+func stroke(d, w float64) float64 { return coverage(math.Abs(d) - w/2) }
 
 // shade draws one pixel of the 1024 master at p (pixel center).
 func shade(p vec) paint {
@@ -470,28 +530,61 @@ func shade(p vec) paint {
 		return px
 	}
 	var in paint // everything inside the body, clipped to it at the end
-	in.over(bodyAt(p.Y), 1)
+	in.over(bodyAt(p), 1)
+	r := math.Hypot(p.X-center.X, p.Y-center.Y)
+
+	// Rhumb lines, colored by wind as on the charts: the 8 main winds in
+	// cream, the 8 half winds in green, the 16 quarter winds in red; and
+	// fainter ones between the harbours.
+	for i, s := range rays {
+		c, a := hex(0xF3E4C6), 0.30
+		switch {
+		case i%4 == 2:
+			c, a = hex(0x6EE7B7), 0.26
+		case i%2 == 1:
+			c, a = hex(0xFCA5A5), 0.20
+		}
+		in.over(c, a*stroke(sdSegment(p, s), 2.6))
+	}
+	for _, s := range chords {
+		in.over(hex(0x9FD0F5), 0.08*stroke(sdSegment(p, s), 2))
+	}
+
+	// The compass ring: a strong outer circle and a thin inner one.
+	cream := hex(0xF3E4C6)
+	in.over(cream, 0.9*stroke(r-ringR, 7))
+	in.over(cream, 0.45*stroke(r-(ringR-16), 2.5))
+
+	// The harbours: gold beads on the ring with a soft glow.
+	gold := hex(0xF7C75A)
+	for _, q := range ports {
+		d := math.Hypot(p.X-q.X, p.Y-q.Y)
+		in.over(gold, 0.30*blur(d-13, 9))
+		in.over(hex(0x0B1E4F), coverage(d-15))
+		in.over(gold, coverage(d-11))
+	}
+
+	// Shadow of the rose on the sea.
+	in.over(hex(0x050C1E), 0.55*blur(sdRose(vec{p.X, p.Y - 14}), 15))
+
+	// The rose: each point in shade, then its lit half.
+	for _, rp := range points {
+		if c := coverage(rp.kite.sd(p)); c > 0 {
+			in.over(rp.shaded, c)
+			in.over(rp.lit, coverage(rp.light.sd(p)))
+		}
+	}
+
+	// The hub.
+	in.over(hex(0x0B1E4F), coverage(r-hubR))
+	in.over(cream, stroke(r-(hubR-6), 6))
+	in.over(gold, coverage(r-11))
+
 	// A light rim along the top edge and a darker one along the bottom.
 	t := smoothstep(bodyTop, bodyTop+2*bodyHalf, p.Y)
 	rim := clamp01(1 + dBody/5)
-	in.over(col{1, 1, 1}, 0.35*rim*(1-t)*(1-t))
-	in.over(hex(0x0B1E4F), 0.35*rim*t*t)
-
-	// Shadow of the folder on the body.
-	in.over(hex(0x0B1E4F), 0.35*blur(sdFolder(vec{p.X, p.Y - 16}), 14))
-
-	// Back panel with the tab, a little darker than the front.
-	cBack := coverage(sdBack(p))
-	in.over(mix(hex(0xE0EEFC), hex(0xC4DCF5), smoothstep(backTop-30, folderBottom, p.Y)), cBack)
-
-	// Front panel, a soft gradient so it reads as a sheet.
-	cFront := coverage(sdFront(p))
-	in.over(mix(hex(0xFFFFFF), hex(0xEAF3FD), smoothstep(frontTop, folderBottom, p.Y)), cFront)
-	// A faint line where the front panel meets the back panel.
-	in.over(hex(0x7FA7D6), 0.45*cFront*cBack*clamp01(1-math.Abs(p.Y-frontTop-1.5)/1.5))
-
-	// Upload and download arrows cut into the front panel.
-	in.over(mix(bodyAt(p.Y), hex(0x1E3A8A), 0.15), cFront*coverage(sdArrows(p)))
+	in.over(col{1, 1, 1}, 0.30*rim*(1-t)*(1-t))
+	in.over(hex(0x050C1E), 0.40*rim*t*t)
 
 	px.over(col{in.R / in.A, in.G / in.A, in.B / in.A}, cBody*in.A)
 	return px

@@ -93,12 +93,19 @@ func TestICNS(t *testing.T) {
 			t.Errorf("pixel %v: alpha %d, want opaque", p, a)
 		}
 	}
-	// The folder is white, the body blue.
-	if c := img.NRGBAAt(300, 720); c.R < 225 || c.G < 225 || c.B < 225 {
-		t.Errorf("folder pixel %v is not white", c)
+	// The rose: north coral, the lit half of south cream, the hub gold;
+	// the sea blue.
+	if c := img.NRGBAAt(505, 300); c.R < 220 || c.B > 140 {
+		t.Errorf("north point pixel %v is not coral", c)
 	}
-	if c := img.NRGBAAt(512, 160); c.B < 180 || c.R > 80 {
-		t.Errorf("body pixel %v is not blue", c)
+	if c := img.NRGBAAt(520, 700); c.R < 230 || c.G < 220 || c.B < 190 {
+		t.Errorf("south point pixel %v is not cream", c)
+	}
+	if c := img.NRGBAAt(512, 512); c.R < 220 || c.G < 170 || c.B > 140 {
+		t.Errorf("hub pixel %v is not gold", c)
+	}
+	if c := img.NRGBAAt(470, 140); c.B < 120 || c.R > 80 || int(c.B)-int(c.R) < 60 {
+		t.Errorf("sea pixel %v is not blue", c)
 	}
 	// A drop shadow below the body, none above.
 	if a := alpha(512, 930); a == 0 || a > 128 {
