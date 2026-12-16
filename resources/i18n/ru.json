@@ -300,7 +300,7 @@
   "macSFTPClient'e hoş geldiniz": "Добро пожаловать в macSFTPClient",
   "Çekirdekten yanıt alınamadı.": "Не удалось получить ответ от ядра.",
   "Çekirdeğin yanıtı okunamadı: %@": "Не удалось прочитать ответ ядра: %@",
-  "Çoklu oturum destekli SFTP / FTP / FTPS istemcisi: aktarım kuyruğu, uzak dosya düzenleme ve otomatik klasör eşitleme.": "Клиент SFTP / FTP / FTPS с поддержкой нескольких сеансов: очередь передач, редактирование удаленных файлов и автоматическая синхронизация папок.",
+  "Çoklu oturum destekli SFTP / FTP / FTPS istemcisi ve SSH terminali: aktarım kuyruğu, uzak dosya düzenleme ve otomatik klasör eşitleme.": "Клиент SFTP / FTP / FTPS и терминал SSH с поддержкой нескольких сеансов: очередь передач, редактирование удаленных файлов и автоматическая синхронизация папок.",
   "Çoğalt…": "Дублировать…",
   "Çöp Sepeti'ne taşı": "Переместить в Корзину",
   "Çöp Sepeti'ne taşı…": "Переместить в Корзину…",

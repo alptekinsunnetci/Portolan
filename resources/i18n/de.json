@@ -300,7 +300,7 @@
   "macSFTPClient'e hoş geldiniz": "Willkommen bei macSFTPClient",
   "Çekirdekten yanıt alınamadı.": "Keine Antwort vom Kern erhalten.",
   "Çekirdeğin yanıtı okunamadı: %@": "Die Antwort des Kerns konnte nicht gelesen werden: %@",
-  "Çoklu oturum destekli SFTP / FTP / FTPS istemcisi: aktarım kuyruğu, uzak dosya düzenleme ve otomatik klasör eşitleme.": "SFTP-, FTP- und FTPS-Client für mehrere gleichzeitige Sitzungen: Übertragungswarteschlange, Bearbeitung von Dateien auf dem Server und automatische Ordnersynchronisierung.",
+  "Çoklu oturum destekli SFTP / FTP / FTPS istemcisi ve SSH terminali: aktarım kuyruğu, uzak dosya düzenleme ve otomatik klasör eşitleme.": "SFTP-, FTP- und FTPS-Client mit SSH-Terminal für mehrere gleichzeitige Sitzungen: Übertragungswarteschlange, Bearbeitung von Dateien auf dem Server und automatische Ordnersynchronisierung.",
   "Çoğalt…": "Duplizieren…",
   "Çöp Sepeti'ne taşı": "In den Papierkorb legen",
   "Çöp Sepeti'ne taşı…": "In den Papierkorb legen…",

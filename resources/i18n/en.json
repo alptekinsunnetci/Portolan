@@ -300,7 +300,7 @@
   "macSFTPClient'e hoş geldiniz": "Welcome to macSFTPClient",
   "Çekirdekten yanıt alınamadı.": "No response from the core.",
   "Çekirdeğin yanıtı okunamadı: %@": "Could not read the core's response: %@",
-  "Çoklu oturum destekli SFTP / FTP / FTPS istemcisi: aktarım kuyruğu, uzak dosya düzenleme ve otomatik klasör eşitleme.": "Multi-session SFTP / FTP / FTPS client: transfer queue, remote file editing and automatic folder sync.",
+  "Çoklu oturum destekli SFTP / FTP / FTPS istemcisi ve SSH terminali: aktarım kuyruğu, uzak dosya düzenleme ve otomatik klasör eşitleme.": "Multi-session SFTP / FTP / FTPS client and SSH terminal: transfer queue, remote file editing and automatic folder sync.",
   "Çoğalt…": "Duplicate…",
   "Çöp Sepeti'ne taşı": "Move to Trash",
   "Çöp Sepeti'ne taşı…": "Move to Trash…",

@@ -6,7 +6,7 @@ macOS için yerel (native) **SFTP, FTP ve FTPS** istemcisi; **SSH terminali** de
 
 ![Ana pencere](docs/images/main-tr.png)
 
-Sürüm **1.0** · macOS 13 Ventura ve üstü · Apple silicon ve Intel (universal uygulama) · Go ağ çekirdekli SwiftUI uygulaması; başka bir çalışma zamanı kurmak gerekmez
+Sürüm **1.1** · macOS 13 Ventura ve üstü · Apple silicon ve Intel (universal uygulama) · Go ağ çekirdekli SwiftUI uygulaması; başka bir çalışma zamanı kurmak gerekmez
 
 Windows sürümü: [netio.winSftpClient](https://github.com/alptekinsunnetci/winSftpClient).
 

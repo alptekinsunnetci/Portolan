@@ -56,7 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .foregroundColor: NSColor.labelColor,
             .paragraphStyle: paragraph,
         ]
-        credits.append(NSAttributedString(string: L("Çoklu oturum destekli SFTP / FTP / FTPS istemcisi: aktarım kuyruğu, uzak dosya düzenleme ve otomatik klasör eşitleme.") + "\n\n",
+        credits.append(NSAttributedString(string: L("Çoklu oturum destekli SFTP / FTP / FTPS istemcisi ve SSH terminali: aktarım kuyruğu, uzak dosya düzenleme ve otomatik klasör eşitleme.") + "\n\n",
                                           attributes: baseAttributes))
         credits.append(NSAttributedString(string: "© 2026 Alptekin Sünnetci\n", attributes: baseAttributes))
         var linkAttributes = baseAttributes

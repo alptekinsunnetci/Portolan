@@ -15,7 +15,7 @@ const (
 	Name = "macSFTPClient"
 
 	// Version is the release version (scripts/build.sh reads this line).
-	Version = "1.0.1"
+	Version = "1.1.0"
 
 	// Copyright is shown in the about box.
 	Copyright = "© 2026 Alptekin Sünnetci"

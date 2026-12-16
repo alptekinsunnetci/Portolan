@@ -6,7 +6,7 @@
 
 ![Главное окно](docs/images/main-ru.png)
 
-Версия **1.0** · macOS 13 Ventura или новее · Apple silicon и Intel (универсальное приложение) · программа на SwiftUI с сетевым ядром на Go, без установки другой среды выполнения
+Версия **1.1** · macOS 13 Ventura или новее · Apple silicon и Intel (универсальное приложение) · программа на SwiftUI с сетевым ядром на Go, без установки другой среды выполнения
 
 Версия для Windows: [netio.winSftpClient](https://github.com/alptekinsunnetci/winSftpClient).
 

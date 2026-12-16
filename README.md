@@ -6,7 +6,7 @@ A native macOS client for **SFTP, FTP and FTPS**, with an **SSH terminal**. It k
 
 ![Main window](docs/images/main-en.png)
 
-Version **1.0** · macOS 13 Ventura or later · Apple silicon and Intel (universal app) · SwiftUI app with a Go networking core, no other runtime to install
+Version **1.1** · macOS 13 Ventura or later · Apple silicon and Intel (universal app) · SwiftUI app with a Go networking core, no other runtime to install
 
 The Windows edition is [netio.winSftpClient](https://github.com/alptekinsunnetci/winSftpClient).
 

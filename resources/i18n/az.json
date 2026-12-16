@@ -300,7 +300,7 @@
   "macSFTPClient'e hoş geldiniz": "macSFTPClient-ə xoş gəlmisiniz",
   "Çekirdekten yanıt alınamadı.": "Nüvədən cavab alına bilmədi.",
   "Çekirdeğin yanıtı okunamadı: %@": "Nüvənin cavabı oxuna bilmədi: %@",
-  "Çoklu oturum destekli SFTP / FTP / FTPS istemcisi: aktarım kuyruğu, uzak dosya düzenleme ve otomatik klasör eşitleme.": "Çoxlu seans dəstəkli SFTP / FTP / FTPS klienti: köçürmə növbəsi, uzaq faylların redaktəsi və avtomatik qovluq sinxronlaşdırması.",
+  "Çoklu oturum destekli SFTP / FTP / FTPS istemcisi ve SSH terminali: aktarım kuyruğu, uzak dosya düzenleme ve otomatik klasör eşitleme.": "Çoxlu seans dəstəkli SFTP / FTP / FTPS klienti və SSH terminalı: köçürmə növbəsi, uzaq faylların redaktəsi və avtomatik qovluq sinxronlaşdırması.",
   "Çoğalt…": "Surətini çıxar…",
   "Çöp Sepeti'ne taşı": "Zibil qutusuna köçür",
   "Çöp Sepeti'ne taşı…": "Zibil qutusuna köçür…",
