@@ -8,7 +8,7 @@ The name comes from the portolan charts that medieval sailors used to find their
 
 ![Main window](docs/images/main-en.png)
 
-Version **1.2** · macOS 13 Ventura or later · Apple silicon and Intel (universal app) · SwiftUI app with a Go networking core, no other runtime to install
+Version **1.3** · macOS 13 Ventura or later · Apple silicon and Intel (universal app) · SwiftUI app with a Go networking core, no other runtime to install
 
 The Windows edition is [netio.winSftpClient](https://github.com/alptekinsunnetci/winSftpClient).
 

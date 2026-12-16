@@ -8,7 +8,7 @@ Der Name kommt von den Portolankarten, mit denen Seefahrer im Mittelalter ihren 
 
 ![Hauptfenster](docs/images/main-de.png)
 
-Version **1.2** · macOS 13 Ventura oder neuer · Apple silicon und Intel (Universal-App) · SwiftUI-App mit einem Netzwerkkern in Go, ohne weitere Laufzeitumgebung, die installiert werden müsste
+Version **1.3** · macOS 13 Ventura oder neuer · Apple silicon und Intel (Universal-App) · SwiftUI-App mit einem Netzwerkkern in Go, ohne weitere Laufzeitumgebung, die installiert werden müsste
 
 Die Windows-Ausgabe ist [netio.winSftpClient](https://github.com/alptekinsunnetci/winSftpClient).
 
