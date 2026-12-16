@@ -31,10 +31,11 @@ enum AboutTest {
         await ScreenshotTour.pause(1.5)
         let size = about.frame.size
         record(true, "about window", "\(Int(size.width)) x \(Int(size.height))")
-        // It has to fit the smallest screens Portolan runs on.
+        // It has to fit the smallest screens Portolan runs on (768 points
+        // high, less the menu bar), in every language.
         let width = Int(size.width)
         let height = Int(size.height)
-        let fits = (520...640).contains(width) && (450...760).contains(height)
+        let fits = (560...700).contains(width) && (450...720).contains(height)
         record(fits, "about size", "\(width) x \(height)")
         record(about.isKeyWindow, "about is key", "")
         record(!AboutInfo.version.isEmpty && !AboutInfo.version.hasPrefix("__"), "version", AboutInfo.versionText)

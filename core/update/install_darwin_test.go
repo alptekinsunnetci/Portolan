@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // makeApp writes a minimal app bundle and signs it ad hoc, like
@@ -219,5 +220,45 @@ func assertNoStage(t *testing.T, target string) {
 		if strings.HasPrefix(e.Name(), stagePrefix) {
 			t.Errorf("staging folder left behind: %s", e.Name())
 		}
+	}
+}
+
+// attach asks hdiutil again when it is busy, and not when the image is bad.
+func TestAttachRetries(t *testing.T) {
+	dir := t.TempDir()
+	count := filepath.Join(dir, "count")
+	fake := filepath.Join(dir, "hdiutil")
+	script := `#!/bin/sh
+n=$(cat "` + count + `" 2>/dev/null || echo 0)
+n=$((n + 1))
+echo "$n" > "` + count + `"
+case "$2" in
+busy.dmg) [ "$n" -ge 3 ] && exit 0; echo "hdiutil: attach failed - Resource temporarily unavailable" >&2; exit 1 ;;
+*) echo "hdiutil: attach failed - image not recognized" >&2; exit 1 ;;
+esac
+`
+	if err := os.WriteFile(fake, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	oldTool, oldPause := hdiutil, attachPause
+	hdiutil, attachPause = fake, 10*time.Millisecond
+	defer func() { hdiutil, attachPause = oldTool, oldPause }()
+
+	tries := func() string {
+		b, _ := os.ReadFile(count)
+		os.Remove(count)
+		return strings.TrimSpace(string(b))
+	}
+	if err := attach(context.Background(), "busy.dmg", dir); err != nil {
+		t.Fatalf("busy image: %v", err)
+	}
+	if n := tries(); n != "3" {
+		t.Errorf("busy image: %s tries, want 3", n)
+	}
+	if err := attach(context.Background(), "bad.dmg", dir); err == nil {
+		t.Fatal("bad image: no error")
+	}
+	if n := tries(); n != "1" {
+		t.Errorf("bad image: %s tries, want 1", n)
 	}
 }

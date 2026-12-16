@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/alptekinsunnetci/Portolan/core/i18n"
 )
@@ -102,7 +103,7 @@ func Prepare(ctx context.Context, image, target, version, work string) (*Prepare
 	if err != nil {
 		return nil, step(i18n.N("Yeni sürüm hazırlanamadı: %v"), err)
 	}
-	if _, err := run(ctx, hdiutil, "attach", image, "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mnt); err != nil {
+	if err := attach(ctx, image, mnt); err != nil {
 		os.Remove(mnt)
 		return nil, step(i18n.N("Disk görüntüsü açılamadı: %v"), err)
 	}
@@ -263,6 +264,38 @@ func removeStale(parent string) {
 			os.RemoveAll(filepath.Join(parent, e.Name()))
 		}
 	}
+}
+
+// attachTries is how often attach asks hdiutil, and attachPause the wait
+// between two tries.
+var (
+	attachTries = 4
+	attachPause = 2 * time.Second
+)
+
+// attach mounts a disk image read-only at mnt. hdiutil sometimes answers
+// "Resource temporarily unavailable" while the disk image service is busy
+// (with another image, say); it is asked again a few times then.
+func attach(ctx context.Context, image, mnt string) error {
+	var err error
+	for try := 1; ; try++ {
+		_, err = run(ctx, hdiutil, "attach", image, "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mnt)
+		if err == nil || try >= attachTries || !transient(err) {
+			return err
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(attachPause * time.Duration(try)):
+		}
+	}
+}
+
+// transient reports whether a tool failed for a reason that may go away
+// by itself.
+func transient(err error) bool {
+	msg := err.Error()
+	return strings.Contains(msg, "Resource temporarily unavailable") || strings.Contains(msg, "Resource busy")
 }
 
 // run runs a tool and returns its output (stdout and stderr together).

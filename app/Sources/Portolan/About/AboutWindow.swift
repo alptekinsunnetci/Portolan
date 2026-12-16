@@ -150,7 +150,7 @@ struct AboutView: View {
     var body: some View {
         VStack(spacing: 0) {
             AboutHeader()
-            VStack(spacing: 18) {
+            VStack(spacing: 14) {
                 AboutFeatures()
                 Divider()
                 AboutUpdateRow()
@@ -158,11 +158,11 @@ struct AboutView: View {
                 AboutLinks()
                 AboutFooter()
             }
-            .padding(.horizontal, 26)
-            .padding(.top, 22)
-            .padding(.bottom, 18)
+            .padding(.horizontal, 28)
+            .padding(.top, 18)
+            .padding(.bottom, 16)
         }
-        .frame(width: 580)
+        .frame(width: 640)
         .ignoresSafeArea(.container, edges: .top)
         .background(closeOnEscape)
     }
@@ -182,8 +182,8 @@ struct AboutView: View {
 /// The night-blue header with the icon, the name and the version.
 @MainActor
 private struct AboutHeader: View {
-    static let iconTop: CGFloat = 38
-    static let iconSize: CGFloat = 112
+    static let iconTop: CGFloat = 30
+    static let iconSize: CGFloat = 96
 
     @State private var copied = false
 
@@ -196,19 +196,19 @@ private struct AboutHeader: View {
                 .shadow(color: .black.opacity(0.35), radius: 14, x: 0, y: 8)
                 .accessibilityHidden(true)
             Text(verbatim: "Portolan")
-                .font(.system(size: 30, weight: .bold, design: .rounded))
+                .font(.system(size: 28, weight: .bold, design: .rounded))
                 .foregroundColor(.white)
-                .padding(.top, 10)
+                .padding(.top, 6)
             Text(verbatim: "SFTP · FTP · FTPS · SSH · RDP")
                 .font(.system(size: 12, weight: .medium))
                 .tracking(1.2)
                 .foregroundColor(AboutPalette.cream.opacity(0.85))
                 .padding(.top, 3)
             versionBadge
-                .padding(.top, 14)
+                .padding(.top, 12)
         }
         .padding(.top, AboutHeader.iconTop)
-        .padding(.bottom, 24)
+        .padding(.bottom, 20)
         .frame(maxWidth: .infinity)
         .background(AboutBackdrop(center: AboutHeader.iconTop + AboutHeader.iconSize / 2))
     }
@@ -261,7 +261,7 @@ private struct AboutBackdrop: View {
             LinearGradient(colors: [AboutPalette.seaTop, AboutPalette.seaBottom],
                            startPoint: .top, endPoint: .bottom)
             Canvas { context, size in
-                AboutBackdrop.draw(in: &context, size: size, centerY: center)
+                AboutBackdrop.draw(in: &context, size: size, centerY: center, iconRadius: AboutHeader.iconSize / 2)
             }
             // A thin light line where the sea meets the window.
             VStack {
@@ -284,7 +284,8 @@ private struct AboutBackdrop: View {
         return CGPoint(x: x, y: y)
     }
 
-    nonisolated private static func draw(in context: inout GraphicsContext, size: CGSize, centerY: CGFloat) {
+    nonisolated private static func draw(in context: inout GraphicsContext, size: CGSize, centerY: CGFloat,
+                                         iconRadius: CGFloat) {
         let middle = CGPoint(x: size.width / 2, y: centerY)
 
         // The glow around the icon.
@@ -315,15 +316,19 @@ private struct AboutBackdrop: View {
         }
 
         // Compass rings.
-        let radii: [CGFloat] = [96, 160, 250]
+        let radii: [CGFloat] = [84, 140, 230]
         for radius in radii {
             let ring = CGRect(x: middle.x - radius, y: middle.y - radius, width: radius * 2, height: radius * 2)
             context.stroke(Path(ellipseIn: ring), with: .color(AboutPalette.cream.opacity(0.08)), lineWidth: 0.8)
         }
 
-        // Sixteen harbours on the middle ring.
+        // Harbours on the middle ring, those beside the icon only: lower
+        // down they would stand next to the text like bullets.
         for i in 0..<16 {
-            let p = point(middle, 160, i, of: 16)
+            let p = point(middle, 140, i, of: 16)
+            if p.y > middle.y + iconRadius + 4 {
+                continue
+            }
             let dot = CGRect(x: p.x - 2, y: p.y - 2, width: 4, height: 4)
             context.fill(Path(ellipseIn: dot), with: .color(AboutPalette.gold.opacity(0.45)))
         }
@@ -555,7 +560,7 @@ private struct AboutLink: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
+            .padding(.vertical, 6)
             .contentShape(Rectangle())
         }
         .buttonStyle(AboutLinkStyle(hovering: hovering))
@@ -579,13 +584,26 @@ private struct AboutLinkStyle: ButtonStyle {
 /// Copyright, license and where the name comes from.
 @MainActor
 private struct AboutFooter: View {
+    private var license: String { L("Apache 2.0 lisansı ve Commons Clause koşuluyla dağıtılır.") }
+
     var body: some View {
         VStack(spacing: 3) {
-            Text(verbatim: AboutInfo.copyright)
-            Text(L("Apache 2.0 lisansı ve Commons Clause koşuluyla dağıtılır."))
+            // On one line where it fits.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 5) {
+                    Text(verbatim: AboutInfo.copyright)
+                    Text(verbatim: "·")
+                    Text(license)
+                }
+                .fixedSize()
+                VStack(spacing: 3) {
+                    Text(verbatim: AboutInfo.copyright)
+                    Text(license)
+                }
+            }
             Text(L("Adını, Orta Çağ denizcilerinin limandan limana yol bulmak için kullandığı portolan haritalarından alır."))
                 .italic()
-                .padding(.top, 4)
+                .padding(.top, 2)
         }
         .font(.system(size: 11))
         .foregroundColor(.secondary)
