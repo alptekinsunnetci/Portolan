@@ -15,7 +15,7 @@ const (
 	Name = "Portolan"
 
 	// Version is the release version (scripts/build.sh reads this line).
-	Version = "1.3.0"
+	Version = "1.3.1"
 
 	// Copyright is shown in the about box.
 	Copyright = "© 2026 Alptekin Sünnetci"
